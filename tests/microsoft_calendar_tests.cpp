@@ -35,16 +35,19 @@ void tests() {
         if (request.method == "POST") return CalendarHttpResponse{201, event("created").dump()};
         if (request.url.find("calendarView") == std::string::npos) {
             if (request.url.find("skiptoken") != std::string::npos) return response({{"value", Json::array({{{"id", "second"}, {"name", "Personal"}}})}});
-            return response({{"value", Json::array({{{"id", "a/b ?"}, {"name", "Work"}, {"isDefaultCalendar", true}, {"canEdit", true}}})},
+            return response({{"value", Json::array({{{"id", "a/b ?"}, {"name", "Work"}, {"isDefaultCalendar", true}, {"isSharedWithMe", false}, {"canEdit", true}}})},
                 {"@odata.nextLink", "https://graph.microsoft.com/v1.0/me/calendars?$skiptoken=next"}});
         }
-        auto allDay = event("all-day"); allDay["isAllDay"] = true;
+        auto allDay = event("all-day"); allDay["isAllDay"] = true;allDay["onlineMeeting"]={{"joinUrl","javascript:alert(1)"}};
         allDay["start"]["dateTime"] = "2026-10-01T15:00:00"; allDay["end"]["dateTime"] = "2026-10-02T15:00:00";
         auto cancelled = event("cancelled"); cancelled["isCancelled"] = true;
-        return response({{"value", Json::array({event(), allDay, cancelled})}});
+        auto timed = event(); timed["responseStatus"] = {{"response", "declined"}};
+        timed["webLink"]="https://calendar.example/event";timed["onlineMeeting"]={{"joinUrl","https://meet.example/room"}};
+        allDay["attendees"] = Json::array({{{"emailAddress", {{"address", "other@example.test"}}}, {"status", {{"response", "declined"}}}}});
+        return response({{"value", Json::array({timed, allDay, cancelled})}});
     };
     MicrosoftCalendarProvider provider([] { return "fixture-token"; }, get);
-    const auto calendars = provider.calendars(); CHECK(calendars.size() == 2 && calendars[0].primary && !calendars[0].readOnly);
+    const auto calendars = provider.calendars(); CHECK(calendars.size() == 2 && calendars[0].primary && !calendars[0].readOnly && calendars[0].sharedWithUser == false);
     const TimeRange window{Instant::parse("2026-10-01T00:00:00Z"), Instant::parse("2026-10-04T00:00:00Z")};
     Event draft; draft.id = "draft"; draft.title = "Meeting"; draft.description = "Notes";
     draft.schedule = TimedSchedule{{Instant::parse("2026-10-02T00:00:00Z"), Instant::parse("2026-10-02T01:00:00Z")}, "UTC"};
@@ -54,6 +57,16 @@ void tests() {
     const auto sent = Json::parse(requests[0].body);
     CHECK(sent.at("subject") == "Meeting" && sent.at("body").at("content") == "Notes");
     CHECK(sent.at("start").at("dateTime") == "2026-10-02T00:00:00" && sent.at("start").at("timeZone") == "UTC");
+    requests.clear(); draft.alarms.push_back({Duration(600)});
+    (void)provider.createEvent(calendars[0], draft);
+    CHECK(Json::parse(requests[0].body).at("isReminderOn") == true && Json::parse(requests[0].body).at("reminderMinutesBeforeStart") == 10);
+    draft.alarms.clear();
+    requests.clear(); draft.participants = {{.id = "guest", .name = "Guest", .address = "guest@example.test"}};
+    (void)provider.createEvent(calendars[0], draft);
+    CHECK(requests.size() == 1 && Json::parse(requests[0].body).at("attendees")[0].at("emailAddress").at("address") == "guest@example.test");
+    requests.clear(); draft.participants[0].address = "not-an-address";
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.createEvent(calendars[0], draft); });
+    CHECK(requests.empty()); draft.participants.clear();
     draft.schedule = TimedSchedule{{Instant::parse("2026-10-02T00:00:00Z"), Instant::parse("2026-10-02T01:00:00Z")}, "Asia/Seoul"};
     requests.clear(); (void)provider.createEvent(calendars[0], draft);
     const auto zoned = Json::parse(requests[0].body);
@@ -72,8 +85,22 @@ void tests() {
     CHECK(requests[0].url == "https://graph.microsoft.com/v1.0/me/todo/lists/tasks%2Fid/tasks");
     CHECK(Json::parse(requests[0].body).at("dueDateTime").at("dateTime") == "2026-10-02T01:00:00");
     const auto events = provider.events(calendars[0], window); CHECK(events.size() == 2);
+    CHECK(events[0].url == "https://calendar.example/event" && events[0].links.at("conference") == "https://meet.example/room");
+    CHECK(!events[1].links.contains("conference"));
+    CHECK(events[0].properties.at("external.currentUserResponse") == "declined");
+    CHECK(!events[1].properties.contains("external.currentUserResponse"));
     CHECK(requests.back().url.find("a%2Fb%20%3F/calendarView") != std::string::npos);
     auto instance = events[0]; instance.properties["microsoft.@odata.etag"] = "version-1";
+    requests.clear();
+    MicrosoftCalendarProvider deleting([] { return "fixture-token"; }, [&](const auto &request) {
+        requests.push_back(request); return CalendarHttpResponse{204, ""};
+    });
+    deleting.deleteOccurrence(calendars[0], instance);
+    CHECK(requests.size() == 1 && requests[0].method == "DELETE" && requests[0].headers.at("If-Match") == "version-1");
+    CHECK(requests[0].url.ends_with("/events/event"));
+    auto unversionedDelete = instance; unversionedDelete.properties.erase("microsoft.@odata.etag");
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { deleting.deleteOccurrence(calendars[0], unversionedDelete); });
+    CHECK(requests.size() == 1);
     EventOccurrenceUpdate change{"Changed", instance.schedule};
     requests.clear();
     CHECK(provider.updateOccurrence(calendars[0], instance, change).title == "Changed");
@@ -81,6 +108,12 @@ void tests() {
     CHECK(requests[0].headers.at("If-Match") == "version-1");
     const auto patch = Json::parse(requests[0].body);
     CHECK(patch.size() == 1 && patch.contains("subject"));
+    auto unversioned = instance; unversioned.properties.erase("microsoft.@odata.etag");
+    const auto beforeUnversioned = requests.size();
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.updateOccurrence(calendars[0], unversioned, change); });
+    unversioned.properties["microsoft.@odata.etag"] = "";
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.updateOccurrence(calendars[0], unversioned, change); });
+    CHECK(requests.size() == beforeUnversioned);
     MicrosoftCalendarProvider conflict([] { return "fixture-token"; }, [](const auto &) { return CalendarHttpResponse{412, ""}; });
     fails(ExternalCalendarErrorCode::Conflict, [&] { conflict.updateOccurrence(calendars[0], instance, change); });
     CHECK(events[0].zone() == "Asia/Seoul" && events[0].status == EventStatus::Tentative);
@@ -88,6 +121,12 @@ void tests() {
     CHECK(events[0].alarms[0].beforeStart == Duration(900));
     CHECK(std::get<AllDaySchedule>(events[1].schedule).start == Date(2026, 10, 2));
     CHECK(std::get<AllDaySchedule>(events[1].schedule).end == Date(2026, 10, 3));
+    const auto shared = provider.events(calendars[1], window);
+    CHECK(!shared[0].properties.contains("external.currentUserResponse"));
+    auto sharedDefault = calendars[0]; sharedDefault.sharedWithUser = true;
+    CHECK(!provider.events(sharedDefault, window)[0].properties.contains("external.currentUserResponse"));
+    sharedDefault.sharedWithUser.reset();
+    CHECK(!provider.events(sharedDefault, window)[0].properties.contains("external.currentUserResponse"));
     for (const auto [status, code] : {std::pair{401, ExternalCalendarErrorCode::AuthenticationRequired}, {403, ExternalCalendarErrorCode::PermissionDenied},
              {404, ExternalCalendarErrorCode::NotFound}, {429, ExternalCalendarErrorCode::RateLimited}, {503, ExternalCalendarErrorCode::Transport}}) {
         MicrosoftCalendarProvider failing([] { return "fixture-token"; }, [=](auto &) { return CalendarHttpResponse{status, "private upstream failure"}; });

@@ -11,6 +11,49 @@ class AccountTests(unittest.TestCase):
         self.manager = cal.CalendarAccountManager()
         self.manager.set_workspace(cal.CalendarWorkspaceIdentity("example.app", "owner", "device"))
 
+    def test_task_date_and_series_python_contract(self):
+        due = cal.RemoteTaskDateUpdate(); due.date = cal.Date(2026, 12, 5)
+        change = cal.RemoteTaskUpdate(); change.due = due; change.repeat = cal.Frequency.Weekly; change.confirm_series = True
+        self.assertEqual(change.due.date.to_string(), "2026-12-05")
+        self.assertEqual(change.repeat, cal.Frequency.Weekly)
+        self.assertTrue(change.confirm_series)
+        def calendars():
+            item = cal.RemoteCalendar(); item.id = "calendar"; return [item]
+        account = self.manager.connect_custom(cal.ExternalAccount("user", "custom", "Custom"), calendars, lambda *_: [])
+        with self.assertRaises(cal.CalendarError) as error:
+            self.manager.link_task_source(account.id, "unverified")
+        self.assertEqual(error.exception.code, cal.ExternalCalendarErrorCode.Unsupported)
+
+    def test_google_conditional_task_and_event_mutations(self):
+        requests = []
+        def get(request):
+            requests.append(request)
+            if "userinfo" in request.url:
+                return cal.CalendarHttpResponse(200, '{"sub":"user","name":"User"}')
+            if request.method == "DELETE":
+                return cal.CalendarHttpResponse(204, "")
+            if request.method == "PATCH":
+                return cal.CalendarHttpResponse(200, '{"id":"task","etag":"v2","title":"Changed","status":"completed"}')
+            if "/users/@me/lists" in request.url:
+                return cal.CalendarHttpResponse(200, '{"items":[{"id":"list","title":"Tasks"}]}')
+            if "tasks.googleapis.com" in request.url:
+                return cal.CalendarHttpResponse(200, '{"items":[{"id":"task","etag":"v1","title":"Original","status":"needsAction"}]}')
+            if "/events" in request.url:
+                return cal.CalendarHttpResponse(200, '{"items":[{"id":"event","etag":"e1","summary":"Meeting","start":{"dateTime":"2026-10-10T10:00:00Z"},"end":{"dateTime":"2026-10-10T11:00:00Z"}}]}')
+            return cal.CalendarHttpResponse(200, '{"items":[{"id":"work","summary":"Work","timeZone":"UTC","accessRole":"owner"}]}')
+        window = cal.TimeRange(cal.Instant.parse("2026-10-01T00:00:00Z"), cal.Instant.parse("2026-11-01T00:00:00Z"))
+        account = self.manager.connect_google(lambda: "fixture", get, initial_window=window)
+        task = self.manager.read_tasks(account.id)[0]
+        change = cal.RemoteTaskUpdate(); change.title = "Changed"; change.completed = True
+        saved = self.manager.update_task(account.id, task, change)
+        self.assertEqual((saved.title, saved.completed, saved.version), ("Changed", True, "v2"))
+        self.manager.delete_task(account.id, saved)
+        calendar = self.manager.calendars(account.id)[0]; event = calendar.events[0]
+        self.manager.delete_occurrence_if_unchanged(account.id, calendar.id, event.id, event)
+        writes = [request for request in requests if request.method != "GET"]
+        self.assertEqual([request.method for request in writes], ["PATCH", "DELETE", "DELETE"])
+        self.assertEqual([request.headers["If-Match"] for request in writes], ["v1", "v2", "e1"])
+
     def test_google_lifecycle_and_restoration(self):
         tokens = ["test-token"]
         seen = []
@@ -20,8 +63,8 @@ class AccountTests(unittest.TestCase):
             if "userinfo" in request.url:
                 return cal.CalendarHttpResponse(200, '{"sub":"user","name":"User"}')
             if "/events" in request.url:
-                return cal.CalendarHttpResponse(200, '{"items":[{"id":"e1","summary":"Meeting","start":{"dateTime":"2026-10-10T10:00:00Z"},"end":{"dateTime":"2026-10-10T11:00:00Z"}}]}')
-            return cal.CalendarHttpResponse(200, '{"items":[{"id":"work","summary":"Work","timeZone":"UTC"}]}')
+                return cal.CalendarHttpResponse(200, '{"items":[{"id":"e1","summary":"Meeting","start":{"dateTime":"2026-10-10T10:00:00Z"},"end":{"dateTime":"2026-10-10T11:00:00Z"},"attendees":[{"self":true,"responseStatus":"declined"}]}]}')
+            return cal.CalendarHttpResponse(200, '{"items":[{"id":"work","summary":"Work","timeZone":"UTC","primary":true}]}')
         window = cal.TimeRange(cal.Instant.parse("2026-10-01T00:00:00Z"), cal.Instant.parse("2026-11-01T00:00:00Z"))
         account = self.manager.connect_google(lambda: tokens[0], get, initial_window=window)
         self.assertEqual(account.subject, "user")
@@ -30,6 +73,7 @@ class AccountTests(unittest.TestCase):
         self.manager.synchronize(account.id, window)
         event = self.manager.calendar(obj.id).events[0]
         self.assertEqual((event.title, event.owner_id), ("Meeting", "owner"))
+        self.assertEqual(event.properties[cal.CURRENT_USER_RESPONSE_PROPERTY], "declined")
         self.assertNotIn("iisacc.subject", event.properties)
         doc = self.manager.connection_document()
         self.assertNotIn(tokens[0], doc)
@@ -50,6 +94,10 @@ class AccountTests(unittest.TestCase):
         self.assertTrue(self.manager.disconnect(account.id))
 
     def test_microsoft_and_callback_lifetime(self):
+        calendar = cal.RemoteCalendar()
+        self.assertIsNone(calendar.shared_with_user)
+        calendar.shared_with_user = True
+        self.assertTrue(calendar.shared_with_user)
         class Source:
             def token(self): return "microsoft-token"
             def get(self, request):
@@ -151,6 +199,38 @@ class AccountTests(unittest.TestCase):
         saved = self.manager.update_occurrence(account.id, obj.id, obj.events[0].id, change)
         self.assertEqual(saved.title, "Changed")
         self.assertEqual(self.manager.calendars(account.id)[0].events[0].title, "Changed")
+
+    def test_occurrence_update_rejects_stale_snapshot(self):
+        title = ["Original"]
+        writes = []
+        def calendars():
+            item = cal.RemoteCalendar(); item.id = "calendar"; item.read_only = False
+            return [item]
+        def events(remote, window):
+            item = cal.Event(); item.id = "instance"; item.title = title[0]
+            item.schedule = cal.TimedSchedule(window, "UTC")
+            return [item]
+        def update(remote, original, change):
+            writes.append(original.title)
+            original.title = change.title
+            original.schedule = change.schedule
+            return original
+        window = cal.TimeRange(cal.Instant.parse("2026-10-01T00:00:00Z"), cal.Instant.parse("2026-10-02T00:00:00Z"))
+        account = self.manager.connect_custom(cal.ExternalAccount("user", "custom", "Custom"), calendars, events,
+                                              initial_window=window, update_occurrence=update)
+        obj = self.manager.calendars(account.id)[0]
+        original = obj.events[0]
+        change = cal.EventOccurrenceUpdate(); change.title = "Edited"; change.schedule = original.schedule
+        title[0] = "Changed elsewhere"
+        self.manager.synchronize(account.id, window)
+        with self.assertRaises(cal.CalendarError) as raised:
+            self.manager.update_occurrence_if_unchanged(account.id, obj.id, original.id, original, change)
+        self.assertEqual(raised.exception.code, cal.ExternalCalendarErrorCode.Conflict)
+        self.assertEqual(writes, [])
+        latest = self.manager.calendars(account.id)[0].events[0]
+        saved = self.manager.update_occurrence_if_unchanged(account.id, obj.id, latest.id, latest, change)
+        self.assertEqual(saved.title, "Edited")
+        self.assertEqual(writes, ["Changed elsewhere"])
 
     def test_google_creation_transport(self):
         seen = []

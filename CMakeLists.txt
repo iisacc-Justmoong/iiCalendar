@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(iiCalendarIntegration VERSION 0.2.1 LANGUAGES CXX)
+project(iiCalendarIntegration VERSION 0.3.0 LANGUAGES CXX)
 include(./cmake/ModuleImports.cmake)
 option(BUILD_SHARED_LIBS "Build iiCalendarIntegration shared libraries" ON)
 include(cmake/InstallPrefix.cmake)
@@ -43,6 +43,7 @@ set(_calendar_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Integration/ExternalCalendar.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Integration/IisaccAccount.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Storage/Store.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Storage/Sync.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Chronology/Time.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Chronology/TimeZone.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Presentation/View.h"
@@ -58,7 +59,7 @@ add_library(iiCalendarIntegration
     src/Chronology/Date.cpp src/Chronology/Time.cpp src/Chronology/Clock.cpp
     src/Chronology/Calendar.cpp src/Chronology/TimeZone.cpp
     src/Events/Event.cpp src/Events/Recurrence.cpp
-    src/Storage/Codec.cpp src/Storage/Store.cpp src/Presentation/View.cpp
+    src/Storage/Codec.cpp src/Storage/Store.cpp src/Storage/Sync.cpp src/Presentation/View.cpp
     src/Integration/Manager.cpp src/Integration/Google.cpp src/Integration/Microsoft.cpp src/Integration/Accounts.cpp
     src/Security/Sha256.cpp)
 add_library(iiCalendarIntegration::iiCalendarIntegration ALIAS iiCalendarIntegration)
@@ -176,7 +177,18 @@ if(BUILD_TESTING)
             "PYTHONPATH=$<TARGET_FILE_DIR:iiCalendarIntegrationPython>" "${Python3_EXECUTABLE}" -B
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_python_accounts.py")
         set_tests_properties(iiCalendarIntegration.python_accounts PROPERTIES TIMEOUT 60)
+        add_test(NAME iiCalendarIntegration.python_sync COMMAND "${CMAKE_COMMAND}" -E env
+            "PYTHONPATH=$<TARGET_FILE_DIR:iiCalendarIntegrationPython>" "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_python_sync.py")
+        set_tests_properties(iiCalendarIntegration.python_sync PROPERTIES TIMEOUT 60)
+        add_test(NAME iiCalendarIntegration.iisacc_web_sync COMMAND "${CMAKE_COMMAND}" -E env
+            "PYTHONPATH=$<TARGET_FILE_DIR:iiCalendarIntegrationPython>" "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_iisacc_web_sync.py")
+        set_tests_properties(iiCalendarIntegration.iisacc_web_sync PROPERTIES TIMEOUT 60)
     endif()
+    add_executable(iiCalendarIntegrationSyncTests tests/sync_tests.cpp)
+    target_link_libraries(iiCalendarIntegrationSyncTests PRIVATE iiCalendarIntegration::iiCalendarIntegration)
+    add_test(NAME iiCalendarIntegration.sync COMMAND iiCalendarIntegrationSyncTests)
     add_executable(iiCalendarIntegrationAccountTests tests/account_tests.cpp)
     target_link_libraries(iiCalendarIntegrationAccountTests PRIVATE iiCalendarIntegration::iiCalendarIntegration)
     add_test(NAME iiCalendarIntegration.accounts COMMAND iiCalendarIntegrationAccountTests)
@@ -202,7 +214,7 @@ if(BUILD_TESTING)
         add_executable(iiCalendarIntegrationAppleTests tests/apple_calendar_tests.mm)
         set_target_properties(iiCalendarIntegrationAppleTests PROPERTIES OBJCXX_STANDARD 23 OBJCXX_STANDARD_REQUIRED ON OBJCXX_EXTENSIONS OFF)
         target_compile_options(iiCalendarIntegrationAppleTests PRIVATE -fobjc-arc)
-        target_link_libraries(iiCalendarIntegrationAppleTests PRIVATE iiCalendarIntegration::iiCalendarIntegration ${calendar_foundation})
+        target_link_libraries(iiCalendarIntegrationAppleTests PRIVATE iiCalendarIntegration::iiCalendarIntegration ${calendar_foundation} "-framework EventKit")
         add_test(NAME iiCalendarIntegration.external_apple_codec COMMAND iiCalendarIntegrationAppleTests)
         set_tests_properties(iiCalendarIntegration.external_apple_codec PROPERTIES TIMEOUT 60)
     endif()

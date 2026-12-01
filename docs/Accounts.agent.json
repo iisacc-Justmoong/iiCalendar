@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Accounts.md",
-    "sha256": "f7b1feeefc54ebd03bc281a17921ef781daeec4cd8b1c3c2a81cefb20ccf6f15",
-    "bytes": 20344,
-    "line_count": 322,
+    "sha256": "bb228b8f599d589ebf9061a4571e0c88626ff1624db72b944a34757d983b4cad",
+    "bytes": 23084,
+    "line_count": 353,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -484,11 +484,18 @@
       "id": "b000060",
       "kind": "blank",
       "start_line": 198,
-      "end_line": 199,
-      "raw": "\n\n"
+      "end_line": 198,
+      "raw": "\n"
     },
     {
       "id": "b000061",
+      "kind": "blank",
+      "start_line": 199,
+      "end_line": 199,
+      "raw": "\n"
+    },
+    {
+      "id": "b000062",
       "kind": "heading",
       "start_line": 200,
       "end_line": 200,
@@ -497,28 +504,28 @@
       "title": "Build and use"
     },
     {
-      "id": "b000062",
+      "id": "b000063",
       "kind": "blank",
       "start_line": 201,
       "end_line": 201,
       "raw": "\n"
     },
     {
-      "id": "b000063",
+      "id": "b000064",
       "kind": "paragraph",
       "start_line": 202,
       "end_line": 203,
       "raw": "Install Python development headers and pybind11 2.12 or later in the build\ninterpreter, then configure the optional binding and run its tests:\n"
     },
     {
-      "id": "b000064",
+      "id": "b000065",
       "kind": "blank",
       "start_line": 204,
       "end_line": 204,
       "raw": "\n"
     },
     {
-      "id": "b000065",
+      "id": "b000066",
       "kind": "fenced_code",
       "start_line": 205,
       "end_line": 211,
@@ -528,28 +535,28 @@
       "closed": true
     },
     {
-      "id": "b000066",
+      "id": "b000067",
       "kind": "blank",
       "start_line": 212,
       "end_line": 212,
       "raw": "\n"
     },
     {
-      "id": "b000067",
+      "id": "b000068",
       "kind": "paragraph",
       "start_line": 213,
       "end_line": 222,
       "raw": "The extension is installed under `<prefix>/lib/pythonX.Y/site-packages` by\ndefault. `IICALENDARINTEGRATION_PYTHON_INSTALL_DIR` changes that prefix-relative path. Add\nit to the matching Python interpreter's module search path. On Windows, also\nmake the installed `bin` directory available to the DLL loader, for example\nwith `os.add_dll_directory`. The Python and native binaries must target the\nsame architecture. CMake defaults the binding to OFF, so native-only consumers\nneed neither Python development headers nor pybind11. The pybind11 BSD license\nis included in Python-enabled installations. This binding covers the\naccount manager and its calendar/event snapshots; it is not a binding for the\nentire iiCalendarIntegration chronology and storage APIs.\n"
     },
     {
-      "id": "b000068",
+      "id": "b000069",
       "kind": "blank",
       "start_line": 223,
       "end_line": 223,
       "raw": "\n"
     },
     {
-      "id": "b000069",
+      "id": "b000070",
       "kind": "fenced_code",
       "start_line": 224,
       "end_line": 236,
@@ -559,42 +566,42 @@
       "closed": true
     },
     {
-      "id": "b000070",
+      "id": "b000071",
       "kind": "blank",
       "start_line": 237,
       "end_line": 237,
       "raw": "\n"
     },
     {
-      "id": "b000071",
+      "id": "b000072",
       "kind": "paragraph",
       "start_line": 238,
       "end_line": 244,
       "raw": "Use `connect_microsoft` similarly; `connect_apple(AppleCalendarOptions())`\nuses device-managed EventKit sources. `AppleCalendarProvider.available()`,\n`authorization()`, `sources()` and asynchronous `request_access(callback)`\nexpose the native authorization workflow. The host supplies platform usage\ndescriptions/entitlements and must keep Python and the provider alive until the\ncallback completes. A callback exception is reported as an unraisable Python\nexception. Apple authorization and available sources depend on the OS.\n"
     },
     {
-      "id": "b000072",
+      "id": "b000073",
       "kind": "blank",
       "start_line": 245,
       "end_line": 245,
       "raw": "\n"
     },
     {
-      "id": "b000073",
+      "id": "b000074",
       "kind": "paragraph",
       "start_line": 246,
       "end_line": 258,
       "raw": "`connect_google` and `connect_microsoft` accept optional Python `get(request)`\ncallbacks returning `CalendarHttpResponse(status, body)` for custom transport;\nwithout one they use the SDK transport. `connect_custom` accepts an\n`ExternalAccount`, a calendar-list callback and an event-list callback. The\nmanager retains callbacks while connected. Calls release the GIL around native\nwork and reacquire it for callbacks; callback implementations must be\nthread-safe and must not recursively operate on the same connection. Wait for\nworkers and Apple callbacks before shutting down the interpreter. Python\nsubinterpreters are not supported. `CalendarError.code` identifies native\nerrors; callback exceptions are translated to sanitized native errors.\n`Event`, calendar and account lists are snapshots. Python lists/maps are copies:\nassign changed lists or maps back to their attribute. `TimeRange` uses half-open\nRFC 3339 instants; all-day schedules use exclusive end dates.\n"
     },
     {
-      "id": "b000074",
+      "id": "b000075",
       "kind": "blank",
       "start_line": 259,
       "end_line": 259,
       "raw": "\n"
     },
     {
-      "id": "b000075",
+      "id": "b000076",
       "kind": "heading",
       "start_line": 260,
       "end_line": 260,
@@ -603,70 +610,70 @@
       "title": "Creating external events and tasks"
     },
     {
-      "id": "b000076",
+      "id": "b000077",
       "kind": "blank",
       "start_line": 261,
       "end_line": 261,
       "raw": "\n"
     },
     {
-      "id": "b000077",
+      "id": "b000078",
       "kind": "paragraph",
       "start_line": 262,
       "end_line": 269,
       "raw": "`CalendarAccountManager::createEvent(accountId, calendarId, draft)` writes a\nnew non-recurring event to the selected connected account and writable calendar.\n`taskLists(accountId)` returns writable lists and flags unverified candidates;\n`createTask(accountId, calendarId, taskListId, draft)` uses a previously\nresolved list; unverified sources require explicit user confirmation. The calendar\nID supplies account context, not a task list. Python exposes `create_event`, `task_lists`,\n`create_task` and `RemoteTaskList`. A custom provider can override these three\noperations; existing read-only providers inherit `Unsupported`.\n"
     },
     {
-      "id": "b000078",
+      "id": "b000079",
       "kind": "blank",
       "start_line": 270,
       "end_line": 270,
       "raw": "\n"
     },
     {
-      "id": "b000079",
+      "id": "b000080",
       "kind": "paragraph",
       "start_line": 271,
       "end_line": 280,
       "raw": "Calls are synchronous and belong on a host worker. A successful event response\nis projected into the already-loaded event snapshot when it overlaps the loaded\nwindow; no provider read follows the write. Tasks are returned to the caller but\nare not placed in an event snapshot. Use `readTasks` for a separate account task\nsnapshot. Google resolves its default Tasks list without a list request;\nMicrosoft list results are cached within the connection. Apple lists are\nrechecked because the device-wide default can change and must belong to the\nselected source. Same-named candidates are never automatically selected. A transport failure or\nretired session after a write begins can leave the remote outcome unknown;\nthe host must not automatically retry and should tell the user to check first.\n"
     },
     {
-      "id": "b000080",
+      "id": "b000081",
       "kind": "blank",
       "start_line": 281,
       "end_line": 281,
       "raw": "\n"
     },
     {
-      "id": "b000081",
+      "id": "b000082",
       "kind": "paragraph",
       "start_line": 282,
       "end_line": 288,
       "raw": "Hosts must request provider write scopes as well as read scopes: Google Calendar\nevents and Tasks, Microsoft `Calendars.ReadWrite` and `Tasks.ReadWrite`. EventKit\nReminders requires its own explicit access request and usage description. The\nlegacy-named injected `CalendarHttpGet` callback receives `CalendarHttpRequest`\nwith `method` (`GET` or `POST`) and a JSON `body` for writes. It must not follow\nredirects or expose authorization headers. Provider-specific field limits and\ndate semantics are described in [ExternalCalendars.md](ExternalCalendars.md).\n"
     },
     {
-      "id": "b000082",
+      "id": "b000083",
       "kind": "blank",
       "start_line": 289,
       "end_line": 289,
       "raw": "\n"
     },
     {
-      "id": "b000083",
+      "id": "b000084",
       "kind": "paragraph",
       "start_line": 290,
       "end_line": 297,
       "raw": "An Apple reminder list whose source has the same name and type but a different\nidentifier is returned only as `requiresConfirmation`, never as the default.\nThe host must obtain the user's confirmation that it belongs to the selected\naccount and pass `confirmUnverifiedSource=true` to `createTask`; Python uses\n`confirm_unverified_source=True`. Both the account manager and the Apple\nprovider reject an unconfirmed candidate before writing. The target identity is\nchecked again before saving. This flag does not prove the two sources are the\nsame account. Existing snapshots survive task-list and write failures.\n"
     },
     {
-      "id": "b000084",
+      "id": "b000085",
       "kind": "blank",
       "start_line": 298,
       "end_line": 298,
       "raw": "\n"
     },
     {
-      "id": "b000085",
+      "id": "b000086",
       "kind": "heading",
       "start_line": 299,
       "end_line": 299,
@@ -675,28 +682,28 @@
       "title": "External task reading contract"
     },
     {
-      "id": "b000086",
+      "id": "b000087",
       "kind": "blank",
       "start_line": 300,
       "end_line": 300,
       "raw": "\n"
     },
     {
-      "id": "b000087",
+      "id": "b000088",
       "kind": "paragraph",
       "start_line": 301,
       "end_line": 313,
       "raw": "`CalendarAccountManager::readTasks(accountId)` and Python `read_tasks` read every\nGoogle or Microsoft task list available to the account. Completed, assigned and\nundated tasks are included where the provider exposes them. Task identity is\nscoped to the account and list; a task is not attached to an arbitrary calendar.\nGoogle scheduled dates remain date-only, whereas Microsoft To Do start and due\ntimes retain their instants. An absent date or time stays absent. A bounded read\neither returns the complete snapshot or fails without publishing partial results.\nThe call runs on a worker, and a retired account rejects an in-flight result.\nTask creation continues to use the recognized default list. Apple task reading\nand automatic task-change synchronization are not yet implemented.\nRestoration can call `connectGoogleForSubject` or `connectMicrosoftForSubject`\n(Python: `connect_google_for_subject`, `connect_microsoft_for_subject`) to reject\na different authenticated subject before fetching its calendar data.\n"
     },
     {
-      "id": "b000088",
+      "id": "b000089",
       "kind": "blank",
       "start_line": 314,
       "end_line": 314,
       "raw": "\n"
     },
     {
-      "id": "b000089",
+      "id": "b000090",
       "kind": "heading",
       "start_line": 315,
       "end_line": 315,
@@ -705,18 +712,76 @@
       "title": "Updating one occurrence"
     },
     {
-      "id": "b000090",
+      "id": "b000091",
       "kind": "blank",
       "start_line": 316,
       "end_line": 316,
       "raw": "\n"
     },
     {
-      "id": "b000091",
+      "id": "b000092",
       "kind": "paragraph",
       "start_line": 317,
       "end_line": 322,
       "raw": "`updateOccurrence(accountId, calendarId, eventId, change)` accepts a title and\nschedule for one occurrence from the current snapshot. It preserves other fields,\nchecks calendar permissions and session ownership, and publishes only a confirmed\nprovider response. `update_occurrence` and a custom-provider callback expose the\nsame contract to Python. A conflict or uncertain transport result must be surfaced\nto the caller; reconnecting or retrying is a host decision.\n"
+    },
+    {
+      "id": "b000093",
+      "kind": "blank",
+      "start_line": 323,
+      "end_line": 323,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 324,
+      "end_line": 324,
+      "raw": "## iisacc 웹 계정의 일정 동기화\n",
+      "level": 2,
+      "title": "iisacc 웹 계정의 일정 동기화",
+      "id": "b000094"
+    },
+    {
+      "id": "b000095",
+      "kind": "blank",
+      "start_line": 325,
+      "end_line": 325,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 326,
+      "end_line": 333,
+      "raw": "웹 계정의 `accountCalendar` GraphQL 작업은 이 모듈의 연결 문서와 계정 소유 일정을\n보관한다. 인증 및 HTTP 전송은 호스트가 담당하며, SDK는 iiAccountManager나 웹 서비스\n구현을 링크하지 않는다. C++의 `<iiCalendarIntegration/Sync.h>`는\n`encodeSyncEvent(event, owner, registry)`와 `decodeSyncEvent(bytes, owner, registry)`를\n제공한다. 이 함수는 기존 Store의 버전 있는 이진 형식을 사용하고 계정 소유자,\n이벤트 ID, 텍스트, 일정과 48 KiB 한도를 검증한다. 서버의 Base64 전송은 호스트가\n처리한다. 로컬 Store의 숫자 리비전은 기기별 값이고, 서버 리비전은 별개의 불투명\n문자열이다. 이벤트를 로컬 Store에 쓰면 그 Store가 새 리비전을 부여한다.\n",
+      "id": "b000096"
+    },
+    {
+      "id": "b000097",
+      "kind": "blank",
+      "start_line": 334,
+      "end_line": 334,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 335,
+      "end_line": 342,
+      "raw": "`planCalendarSync(current, baseline)`은 이벤트 ID별 현재 로컬·원격 리비전과 마지막\n성공 동기화의 두 리비전을 비교한다. 업로드, 다운로드, 양쪽 삭제와 충돌을 반환하며\n동시에 수정된 일정은 자동으로 덮어쓰지 않는다. 호출자는 완전한 목록과 기준점을\n제공하고 각 성공 결과를 안전하게 기록해야 한다. 이 순수 함수는 네트워크, Store,\n로그인 상태나 외부 상태를 직접 호출하지 않는다. Python에는 `encode_sync_event`,\n`decode_sync_event`, `CalendarSyncState`, `CalendarSyncOperation`, `plan_calendar_sync`가\n대응한다. Python 코덱은 내장 캘린더 시스템 레지스트리를 사용한다. 사용자 정의\n시스템은 호출자가 레지스트리를 제공하는 C++ API를 사용한다.\n",
+      "id": "b000098"
+    },
+    {
+      "id": "b000099",
+      "kind": "blank",
+      "start_line": 343,
+      "end_line": 343,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 344,
+      "end_line": 353,
+      "raw": "[`examples/iisacc-web-account/iisacc_web_sync.py`](../examples/iisacc-web-account/iisacc_web_sync.py)는\n호스트가 인증된 GraphQL 전송, 로컬 Store의 리비전 조건부 쓰기와 기준점 보관을\n주입하는 실행 순서를 보여준다. 전체 원격 목록을 같은 리비전으로 읽고 다운로드\n대상과 업로드를 미리 검증한다. 충돌이 하나라도 있으면 변경 없이 반환한다. 원격\n쓰기에는 이벤트와 목록 리비전을 함께 전달하고 로컬 쓰기에는 해당 Store 리비전을\n전달한다. `eventRevision`은 개별 일정의 버전이고 `eventsRevision`은 전체 목록의\n버전이므로 변경 없는 재저장에서도 각각 응답한 값을 유지한다. 예제는 자동 스케줄러나\n인증 UI가 아니며, 호출자가 완료·불확실한 응답과\n실패 뒤 재조정 및 충돌 해결을 관리한다. 기준점 저장 실패나 응답 손실은 자동 재시도하지\n않는다. 실제 계정의 저장 한도와 GraphQL 계약은 서비스의 계정 프로필 문서를 따른다.\n",
+      "id": "b000100"
     }
   ],
   "outline": [
@@ -777,7 +842,7 @@
       "start_line": 189
     },
     {
-      "block_id": "b000061",
+      "block_id": "b000062",
       "parent_id": "b000057",
       "level": 3,
       "title": "Build and use",
@@ -785,7 +850,7 @@
       "start_line": 200
     },
     {
-      "block_id": "b000075",
+      "block_id": "b000076",
       "parent_id": "b000001",
       "level": 2,
       "title": "Creating external events and tasks",
@@ -793,7 +858,7 @@
       "start_line": 260
     },
     {
-      "block_id": "b000085",
+      "block_id": "b000086",
       "parent_id": "b000001",
       "level": 2,
       "title": "External task reading contract",
@@ -801,16 +866,52 @@
       "start_line": 299
     },
     {
-      "block_id": "b000089",
+      "block_id": "b000090",
       "parent_id": "b000001",
       "level": 2,
       "title": "Updating one occurrence",
       "anchor": "updating-one-occurrence",
       "start_line": 315
+    },
+    {
+      "block_id": "b000094",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "iisacc 웹 계정의 일정 동기화",
+      "anchor": "iisacc-웹-계정의-일정-동기화",
+      "start_line": 324
     }
   ],
   "indexes": {
     "directive_candidates": [
+      {
+        "block_id": "b000003",
+        "line": 9,
+        "text": "다시 설정하면 연결을 보존한다. 기본 생성 상태는 닫혀 있다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000013",
+        "line": 41,
+        "text": "it. `IisaccAccount.h` is a header-only dependent-type adapter; including it or",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 49,
+        "text": "and `authenticatedUntil()`. Display-only `readAccount()`/`readJson()` snapshots",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 50,
+        "text": "do not authenticate Calendar. The effective expiry includes shorter credential",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
       {
         "block_id": "b000025",
         "line": 86,
@@ -819,9 +920,44 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000037",
+        "line": 126,
+        "text": "clears only the affected account. Imported event copies use the workspace owner as `ownerId`, retain external",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 131,
+        "text": "스냅샷을 보존한다. 권한 거부 시에는 기존과 같이 해당 계정의 데이터를 지운다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 134,
+        "text": "연결을 폐기하면 진행 중인 요청의 결과를 게시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000041",
+        "line": 141,
+        "text": "`restoreConnections(document)` accepts only the current owner's complete, bounded",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000041",
         "line": 142,
         "text": "document and must run before providers are attached. Credentials, authentication",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 160,
+        "text": "Session changes do not automatically choose or open another user's file.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -840,37 +976,156 @@
         "context": "paragraph"
       },
       {
-        "block_id": "b000067",
+        "block_id": "b000068",
         "line": 217,
         "text": "with `os.add_dll_directory`. The Python and native binaries must target the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000071",
+        "block_id": "b000068",
+        "line": 218,
+        "text": "same architecture. CMake defaults the binding to OFF, so native-only consumers",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000072",
         "line": 242,
         "text": "descriptions/entitlements and must keep Python and the provider alive until the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000073",
+        "block_id": "b000074",
         "line": 251,
         "text": "work and reacquire it for callbacks; callback implementations must be",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000073",
+        "block_id": "b000074",
         "line": 252,
         "text": "thread-safe and must not recursively operate on the same connection. Wait for",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000078",
+        "line": 269,
+        "text": "operations; existing read-only providers inherit `Unsupported`.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000080",
+        "line": 277,
+        "text": "rechecked because the device-wide default can change and must belong to the",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000080",
+        "line": 278,
+        "text": "selected source. Same-named candidates are never automatically selected. A transport failure or",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000080",
+        "line": 280,
+        "text": "the host must not automatically retry and should tell the user to check first.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000082",
+        "line": 282,
+        "text": "Hosts must request provider write scopes as well as read scopes: Google Calendar",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000082",
+        "line": 286,
+        "text": "with `method` (`GET` or `POST`) and a JSON `body` for writes. It must not follow",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000084",
+        "line": 291,
+        "text": "identifier is returned only as `requiresConfirmation`, never as the default.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000084",
+        "line": 292,
+        "text": "The host must obtain the user's confirmation that it belongs to the selected",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000088",
+        "line": 305,
+        "text": "Google scheduled dates remain date-only, whereas Microsoft To Do start and due",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000092",
+        "line": 319,
+        "text": "checks calendar permissions and session ownership, and publishes only a confirmed",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000092",
+        "line": 321,
+        "text": "same contract to Python. A conflict or uncertain transport result must be surfaced",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000096",
+        "line": 328,
+        "text": "구현을 링크하지 않는다. C++의 `<iiCalendarIntegration/Sync.h>`는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000096",
+        "line": 331,
+        "text": "이벤트 ID, 텍스트, 일정과 48 KiB 한도를 검증한다. 서버의 Base64 전송은 호스트가",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000098",
+        "line": 338,
+        "text": "제공하고 각 성공 결과를 안전하게 기록해야 한다. 이 순수 함수는 네트워크, Store,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000098",
+        "line": 339,
+        "text": "로그인 상태나 외부 상태를 직접 호출하지 않는다. Python에는 `encode_sync_event`,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000100",
+        "line": 347,
+        "text": "대상과 업로드를 미리 검증한다. 충돌이 하나라도 있으면 변경 없이 반환한다. 원격",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [
       {
-        "block_id": "b000065",
+        "block_id": "b000066",
         "language": "sh",
         "code": "cmake -S . -B build -DIICALENDARINTEGRATION_BUILD_PYTHON=ON \\\n  -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\"\ncmake --build build\nctest --test-dir build --output-on-failure\ncmake --install build\n"
       }
@@ -919,18 +1174,25 @@
         "line": 185
       },
       {
-        "block_id": "b000081",
+        "block_id": "b000082",
         "label": "ExternalCalendars.md",
         "target": "ExternalCalendars.md",
         "kind": "relative",
         "line": 288
+      },
+      {
+        "block_id": "b000100",
+        "label": "`examples/iisacc-web-account/iisacc_web_sync.py`",
+        "target": "../examples/iisacc-web-account/iisacc_web_sync.py",
+        "kind": "relative",
+        "line": 344
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
-    "version": "1.0.0-compatible-manual",
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

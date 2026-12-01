@@ -8,6 +8,11 @@ AppleTaskSourceMatch classifyAppleTaskSource(const std::string &selectedId, cons
                                             const std::string &candidateId, const std::string &candidateName, int candidateType);
 // Private conversion seam; native fixtures use NSDate/NSTimeZone without reading an OS account.
 Event appleCalendarEvent(EKEvent *item, const RemoteCalendar &calendar);
+// Convert an owned EventKit reminder snapshot without accessing the event store.
+// Date-only deadlines remain dates and incomplete or invalid dates fail explicitly.
+RemoteTask appleReminderTask(EKReminder *item);
+// Modify only the supplied reminder fields; no event store is accessed.
+void applyAppleReminderUpdate(EKReminder *item, const RemoteTaskUpdate &change);
 // Populate a new EventKit event without touching the user's event store.
 void applyAppleCalendarDraft(EKEvent *item, const Event &draft);
 // Set the destination first, then populate the draft, so assigning a calendar

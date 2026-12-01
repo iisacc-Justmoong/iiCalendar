@@ -5,6 +5,7 @@
 #include <iiCalendarIntegration/ExternalCalendar.h>
 #include <iiCalendarIntegration/Accounts.h>
 #include <iiCalendarIntegration/Store.h>
+#include <iiCalendarIntegration/Sync.h>
 #include <iiCalendarIntegration/Time.h>
 #include <iiCalendarIntegration/TimeZone.h>
 #include <iiCalendarIntegration/View.h>

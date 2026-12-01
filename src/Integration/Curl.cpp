@@ -20,8 +20,8 @@ std::size_t receive(char *data, std::size_t size, std::size_t count, void *opaqu
 }
 CalendarHttpGet defaultCalendarHttpGet() {
     return [](const CalendarHttpRequest &request) -> CalendarHttpResponse {
-        if ((request.method != "GET" && request.method != "POST" && request.method != "PATCH") ||
-            (request.method == "GET" && !request.body.empty()) || request.body.size() > 1024 * 1024)
+        if ((request.method != "GET" && request.method != "POST" && request.method != "PATCH" && request.method != "DELETE") ||
+            ((request.method == "GET" || request.method == "DELETE") && !request.body.empty()) || request.body.size() > 1024 * 1024)
             throw std::invalid_argument("unsupported Calendar HTTPS request");
         static const auto initialized = curl_global_init(CURL_GLOBAL_DEFAULT);
         if (initialized != CURLE_OK) throw ExternalCalendarError(ExternalCalendarErrorCode::Transport, "could not initialize Calendar HTTPS");
@@ -56,6 +56,7 @@ CalendarHttpGet defaultCalendarHttpGet() {
             option(CURLOPT_POSTFIELDS, request.body.data());
             option(CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(request.body.size()));
         }
+        if (request.method == "DELETE") option(CURLOPT_CUSTOMREQUEST, "DELETE");
         const auto result = curl_easy_perform(handle.get());
         if (body.tooLarge) throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Calendar HTTPS response size limit exceeded");
         if (result != CURLE_OK || body.allocationFailed)

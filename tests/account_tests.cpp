@@ -30,6 +30,45 @@ public:
         Event e; e.id = "same"; e.title = "Account event"; e.schedule = TimedSchedule{range, "UTC"}; return {e};
     }
 };
+
+// A displayed provider snapshot is a write precondition, not merely a hint.
+// This fixture never contacts a real account and counts actual provider writes.
+void staleOccurrenceEdit() {
+    class Writer final : public Provider {
+    public:
+        std::string title = "Original";
+        int writes = 0, deletes = 0;
+        std::vector<RemoteCalendar> calendars() override {
+            RemoteCalendar calendar{"calendar", "Work", {}, {}, "UTC"}; calendar.readOnly = false; return {calendar};
+        }
+        std::vector<Event> events(const RemoteCalendar &, TimeRange range) override {
+            auto result = Provider::events({}, range); result.front().title = title; return result;
+        }
+        Event updateOccurrence(const RemoteCalendar &, const Event &original, const EventOccurrenceUpdate &change) override {
+            ++writes; auto result = original; result.title = change.title; result.schedule = change.schedule; return result;
+        }
+        void deleteOccurrence(const RemoteCalendar &, const Event &) override { ++deletes; }
+    };
+    CalendarAccountManager accounts; accounts.setWorkspace(CalendarWorkspaceIdentity{"daymark.fixture", "owner", "device"});
+    auto provider = std::make_shared<Writer>();
+    const auto account = accounts.connect({"remote", "fixture", "Remote"}, provider, window());
+    const auto calendar = accounts.calendars(account.id).at(0);
+    const auto original = calendar.events.at(0);
+    const EventOccurrenceUpdate update{"Edited", original.schedule};
+    provider->title = "Changed elsewhere"; accounts.synchronize(account.id, window());
+    fails(ExternalCalendarErrorCode::Conflict, [&] {
+        (void)accounts.updateOccurrenceIfUnchanged(account.id, calendar.id, original.id, original, update);
+    });
+    CHECK(provider->writes == 0 && accounts.calendars(account.id).at(0).events.at(0).title == "Changed elsewhere");
+    const auto latest = accounts.calendars(account.id).at(0).events.at(0);
+    CHECK(accounts.updateOccurrenceIfUnchanged(account.id, calendar.id, latest.id, latest, update).title == "Edited");
+    CHECK(provider->writes == 1);
+    fails(ExternalCalendarErrorCode::Conflict, [&] { accounts.deleteOccurrenceIfUnchanged(account.id, calendar.id, latest.id, latest); });
+    CHECK(provider->deletes == 0);
+    const auto edited = accounts.calendars(account.id).at(0).events.at(0);
+    accounts.deleteOccurrenceIfUnchanged(account.id, calendar.id, edited.id, edited);
+    CHECK(provider->deletes == 1 && accounts.calendars(account.id).at(0).events.empty());
+}
 // Facade dispatch must retain the attachment that owns the selected calendar.
 void accountCreation() {
     class Writer final : public Provider {
@@ -416,7 +455,7 @@ void replacingAConnectionWhileItsProviderIsStarting(bool toggleEnabled) {
 }
 int main() {
     try {
-        accountCreation(); lifecycle(); persistence(); stale(); externalIdentities(); genericWorkspace(); staleWorkspace();
+        staleOccurrenceEdit(); accountCreation(); lifecycle(); persistence(); stale(); externalIdentities(); genericWorkspace(); staleWorkspace();
         accountSnapshot(); retireSnapshot(false); retireSnapshot(true); replacingAConnectionWhileItsProviderIsStarting(false);
         replacingAConnectionWhileItsProviderIsStarting(true); std::cout << checks << " account checks passed\n";
     }

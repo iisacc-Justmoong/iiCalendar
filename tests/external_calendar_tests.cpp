@@ -131,9 +131,49 @@ void occurrenceUpdateTests() {
     fails(ExternalCalendarErrorCode::PermissionDenied, [&] { manager.updateOccurrence("reader", locked.id, locked.events.at(0).id, change); });
     CHECK(provider->writes == 3);
 }
+// Delete only the loaded provider occurrence. Failed writes retain the complete
+// snapshot and a mismatched account cannot target another account's calendar.
+void occurrenceDeleteTests() {
+    class Writable final : public FakeProvider {
+    public:
+        int writes = 0;
+        Writable() { list[0].readOnly = false; entries = {event("first"), event("second")}; }
+        void deleteOccurrence(const RemoteCalendar &, const Event &original) override {
+            ++writes; maybeFail();
+            CHECK(original.id == "first");
+        }
+    };
+    CalendarObjectManager manager; auto provider = std::make_shared<Writable>();
+    manager.login({"owner", "test"}, provider, window());
+    const auto object = manager.calendars("owner").at(0); const auto original = object.events.at(0);
+    provider->error = ExternalCalendarErrorCode::Conflict;
+    fails(*provider->error, [&] { manager.deleteOccurrence("owner", object.id, original.id); });
+    CHECK(manager.calendar(object.id)->events == object.events);
+    provider->error.reset();
+    fails(ExternalCalendarErrorCode::NotFound, [&] { manager.deleteOccurrence("other", object.id, original.id); });
+    manager.deleteOccurrence("owner", object.id, original.id);
+    CHECK(manager.calendar(object.id)->events.size() == 1 && manager.calendar(object.id)->events.front().id != original.id);
+    CHECK(provider->writes == 2);
+}
 void managerTests() {
     occurrenceUpdateTests();
+    occurrenceDeleteTests();
     creationTests();
+    {
+        CalendarObjectManager owner;
+        auto source = std::make_shared<FakeProvider>(); source->list[0].primary = true; source->list[0].sharedWithUser = false;
+        source->entries[0].properties[currentUserResponseProperty] = "declined";
+        owner.login({"owner", "test"}, source, window());
+        const auto id = owner.calendars("owner")[0].id;
+        CHECK(owner.calendar(id)->events[0].properties.contains(currentUserResponseProperty));
+        source->list[0].sharedWithUser = true; owner.refresh("owner");
+        const auto changed = owner.calendar(id).value();
+        CHECK(changed.events.size() == 1 && !changed.events[0].properties.contains(currentUserResponseProperty) && !changed.loadedWindow);
+        owner.loadEvents("owner", id, window());
+        source->list[0].primary = false; owner.refresh("owner");
+        const auto moved = owner.calendar(id).value();
+        CHECK(moved.events.size() == 1 && !moved.events[0].properties.contains(currentUserResponseProperty) && !moved.loadedWindow);
+    }
     CalendarObjectManager manager;
     auto a = std::make_shared<FakeProvider>(), b = std::make_shared<FakeProvider>();
     manager.login({"a", "test", "A"}, a);
@@ -243,21 +283,55 @@ void googleTests() {
     CHECK(requests[0].body.find("\"summary\":\"Review\"") != std::string::npos);
     CHECK(requests[0].body.find("\"timeZone\":\"Asia/Seoul\"") != std::string::npos);
     CHECK(created.id == "created" && created.title == "Review" && created.location.name == "Studio");
+    cursor = 0; requests.clear(); draft.alarms.push_back({Duration(600)});
+    responses = {{200, R"({"id":"created","summary":"Review","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"reminders":{"useDefault":false,"overrides":[{"method":"popup","minutes":10}]}})"}};
+    const auto alerted = provider.createEvent(calendars[0], draft);
+    CHECK(alerted.alarms.size() == 1 && alerted.alarms[0].beforeStart == Duration(600));
+    CHECK(requests[0].body.find("\"minutes\":10") != std::string::npos);
+    draft.alarms.clear();
+    cursor = 0; requests.clear();
+    draft.participants = {{.id = "guest", .name = "Guest", .address = "guest@example.test"}};
+    (void)provider.createEvent(calendars[0], draft);
+    CHECK(requests.size() == 1 && requests[0].url.ends_with("/events?sendUpdates=all"));
+    CHECK(requests[0].body.find("guest@example.test") != std::string::npos);
+    cursor = 0; requests.clear(); draft.participants[0].address = "not-an-address";
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.createEvent(calendars[0], draft); });
+    draft.participants[0].address = "guest@example?.test";
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.createEvent(calendars[0], draft); });
+    draft.participants[0].address = "guest@example.test";
+    draft.participants.push_back({.id = "duplicate", .address = "GUEST@example.test"});
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.createEvent(calendars[0], draft); });
+    CHECK(requests.empty()); draft.participants.clear();
     // A recurring instance is patched by its occurrence ID, preserving all other fields.
     cursor = 0; requests.clear();
     responses = {{200, R"({"id":"instance/2","summary":"Updated","recurringEventId":"series","etag":"v2","start":{"dateTime":"2026-10-03T00:00:00Z"},"end":{"dateTime":"2026-10-03T01:00:00Z"}})"}};
     auto original = event("instance/2"); original.properties["external.etag"] = "v1";
+    cursor = 0; requests.clear(); responses = {{204, ""}};
+    provider.deleteOccurrence(calendars[0], original);
+    CHECK(requests.size() == 1 && requests[0].method == "DELETE" && requests[0].headers.at("If-Match") == "v1");
+    CHECK(requests[0].url.ends_with("/events/instance%2F2?sendUpdates=all"));
+    auto unversionedDelete = original; unversionedDelete.properties.clear();
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { provider.deleteOccurrence(calendars[0], unversionedDelete); });
+    CHECK(requests.size() == 1);
+    cursor = 0; requests.clear();
+    responses = {{200, R"({"id":"instance/2","summary":"Updated","recurringEventId":"series","etag":"v2","start":{"dateTime":"2026-10-03T00:00:00Z"},"end":{"dateTime":"2026-10-03T01:00:00Z"}})"}};
     EventOccurrenceUpdate change{"Updated", TimedSchedule{{Instant::parse("2026-10-03T00:00:00Z"), Instant::parse("2026-10-03T01:00:00Z")}, "UTC"}};
     CHECK(provider.updateOccurrence(calendars[0], original, change).title == "Updated");
     CHECK(requests[0].method == "PATCH" && requests[0].url.ends_with("/events/instance%2F2"));
     CHECK(requests[0].headers.at("If-Match") == "v1");
     CHECK(requests[0].body.find("recurrence") == std::string::npos && requests[0].body.find("attendees") == std::string::npos);
+    auto unversioned = original; unversioned.properties.erase("external.etag");
+    const auto beforeUnversioned = requests.size();
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.updateOccurrence(calendars[0], unversioned, change); });
+    unversioned.properties["external.etag"] = "";
+    fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.updateOccurrence(calendars[0], unversioned, change); });
+    CHECK(requests.size() == beforeUnversioned);
     cursor = 0; responses = {{412, ""}};
     fails(ExternalCalendarErrorCode::Conflict, [&] { provider.updateOccurrence(calendars[0], original, change); });
     const auto count = requests.size();
     fails(ExternalCalendarErrorCode::PermissionDenied, [&] { (void)provider.createEvent(calendars[1], draft); });
     CHECK(requests.size() == count);
-    draft.alarms.push_back({Duration(600)});
+    draft.alarms.push_back({Duration(61)});
     fails(ExternalCalendarErrorCode::Unsupported, [&] { (void)provider.createEvent(calendars[0], draft); });
     CHECK(requests.size() == count); draft.alarms.clear();
     const auto lists = provider.taskLists();
@@ -270,7 +344,7 @@ void googleTests() {
     CHECK(requests[0].url == "https://tasks.googleapis.com/tasks/v1/lists/@default/tasks");
     CHECK(requests[0].body.find("2026-10-02T00:00:00Z") != std::string::npos);
     CHECK(task.kind == EventKind::Task && task.id == "task-id" && std::holds_alternative<AllDaySchedule>(task.schedule));
-    responses = {{200, R"({"timeZone":"Asia/Seoul","items":[{"id":"timed","summary":"Review","start":{"dateTime":"2026-10-02T09:00:00+09:00"},"end":{"dateTime":"2026-10-02T10:00:00+09:00"},"transparency":"transparent","visibility":"public","updated":"2026-10-01T00:00:00Z","recurringEventId":"series","attendees":[{"email":"a@example.test","responseStatus":"accepted"}]},{"id":"cancelled","status":"cancelled"}],"nextPageToken":"next"})"},
+    responses = {{200, R"({"timeZone":"Asia/Seoul","items":[{"id":"timed","summary":"Review","htmlLink":"https://calendar.example/event","hangoutLink":"https://meet.example/room","start":{"dateTime":"2026-10-02T09:00:00+09:00"},"end":{"dateTime":"2026-10-02T10:00:00+09:00"},"transparency":"transparent","visibility":"public","updated":"2026-10-01T00:00:00Z","recurringEventId":"series","attendees":[{"email":"a@example.test","responseStatus":"accepted"},{"email":"owner@example.test","self":true,"responseStatus":"declined"}]},{"id":"cancelled","status":"cancelled"}],"nextPageToken":"next"})"},
                  {200, R"({"items":[{"id":"day","start":{"date":"2026-10-03"},"end":{"date":"2026-10-04"}}]})"}};
     cursor = 0; requests.clear();
     const auto events = provider.events(calendars[0], window());
@@ -278,14 +352,35 @@ void googleTests() {
     CHECK(events[0].range()->start == Instant::parse("2026-10-02T00:00:00Z"));
     CHECK(!events[0].busy && events[0].visibility == Visibility::Public);
     CHECK(events[0].participants[0].response == Participation::Accepted);
+    CHECK(events[0].properties.at("external.currentUserResponse") == "declined");
+    CHECK(!events[1].properties.contains("external.currentUserResponse"));
     CHECK(events[0].recurrence.frequency == Frequency::None);
     CHECK(events[0].properties.at("external.recurringEventId") == "series");
+    CHECK(events[0].url == "https://calendar.example/event" && events[0].links.at("conference") == "https://meet.example/room");
+    CHECK(!events[1].links.contains("conference"));
     CHECK(std::get<AllDaySchedule>(events[1].schedule).end == Date(2026, 10, 4));
     CHECK(events[1].zone() == "Asia/Seoul");
     CHECK(requests[0].url.find("a%2Fb%40example.com/events") != std::string::npos);
     CHECK(requests[0].url.find("singleEvents=true") != std::string::npos);
     CHECK(requests[0].url.find("timeMin=2026-10-01T00%3A00%3A00Z") != std::string::npos);
     CHECK(requests[1].url.find("pageToken=next") != std::string::npos);
+    cursor = 0; requests.clear();
+    const auto sharedEvents = provider.events(calendars[1], window());
+    CHECK(!sharedEvents[0].properties.contains("external.currentUserResponse"));
+    cursor = 0; requests.clear();
+    responses = {{200, R"({"defaultReminders":[{"method":"popup","minutes":15},{"method":"email","minutes":30}],"items":[{"id":"default","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"reminders":{"useDefault":true}}]})"}};
+    const auto defaults = provider.events(calendars[0], window());
+    CHECK(defaults.size() == 1 && defaults[0].alarms.size() == 1 && defaults[0].alarms[0].beforeStart == Duration(900));
+    CHECK(defaults[0].properties.contains("external.remindersUnresolved"));
+    cursor = 0; requests.clear();
+    responses = {{200, R"({"items":[{"id":"ambiguous","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"attendees":[{"self":true,"responseStatus":"declined"},{"self":true,"responseStatus":"accepted"}]},{"id":"other","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"attendees":[{"responseStatus":"declined"}]}]})"}};
+    const auto uncertain = provider.events(calendars[0], window());
+    CHECK(uncertain.size() == 2 && !uncertain[0].properties.contains("external.currentUserResponse") &&
+          !uncertain[1].properties.contains("external.currentUserResponse"));
+    cursor=0;responses={{200,R"JSON({"items":[{"id":"video","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"conferenceData":{"entryPoints":[{"entryPointType":"video","uri":"https://video.example/room"}]}},{"id":"conflict","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"hangoutLink":"https://one.example/room","conferenceData":{"entryPoints":[{"entryPointType":"video","uri":"https://two.example/room"}]}},{"id":"bad","start":{"dateTime":"2026-10-02T00:00:00Z"},"end":{"dateTime":"2026-10-02T01:00:00Z"},"hangoutLink":"javascript:alert(1)"}]})JSON"}};
+    const auto conference=provider.events(calendars[0],window());
+    CHECK(conference.size()==3 && conference[0].links.at("conference")=="https://video.example/room" &&
+          !conference[1].links.contains("conference") && !conference[2].links.contains("conference"));
     auto failure = [&](CalendarHttpResponse response, ExternalCalendarErrorCode code) {
         cursor = 0; responses = {std::move(response)};
         fails(code, [&] { provider.calendars(); });

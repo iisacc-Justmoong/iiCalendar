@@ -11,12 +11,24 @@ Event ExternalCalendarProvider::createEvent(const RemoteCalendar &, const Event 
 Event ExternalCalendarProvider::updateOccurrence(const RemoteCalendar &, const Event &, const EventOccurrenceUpdate &) {
     throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support occurrence editing");
 }
+void ExternalCalendarProvider::deleteOccurrence(const RemoteCalendar &, const Event &) {
+    throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support occurrence deletion");
+}
 std::vector<RemoteTaskList> ExternalCalendarProvider::taskLists() {
     throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support tasks");
 }
 std::vector<RemoteTaskList> ExternalCalendarProvider::allTaskLists() { return taskLists(); }
+void ExternalCalendarProvider::linkTaskSource(const std::string &) {
+    throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support task source linking");
+}
 std::vector<RemoteTask> ExternalCalendarProvider::tasks(const RemoteTaskList &) {
     throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support reading tasks");
+}
+RemoteTask ExternalCalendarProvider::updateTask(const RemoteTaskList &, const RemoteTask &, const RemoteTaskUpdate &) {
+    throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support task editing");
+}
+void ExternalCalendarProvider::deleteTask(const RemoteTaskList &, const RemoteTask &) {
+    throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support task deletion");
 }
 Event ExternalCalendarProvider::createTask(const RemoteTaskList &, const Event &, bool) {
     throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "calendar provider does not support task creation");
@@ -40,6 +52,9 @@ struct CalendarObjectManager::Impl {
         std::map<std::string, CalendarObject> objects;
         std::vector<RemoteTaskList> taskLists;
         bool taskListsLoaded = false;
+        std::vector<RemoteTaskList> readTaskLists;
+        std::vector<RemoteTask> taskSnapshot;
+        bool taskSnapshotLoaded = false;
         bool busy = false;
     };
     mutable std::mutex mutex;
@@ -186,6 +201,14 @@ struct CalendarObjectManager::Impl {
                         old->second.remote.sourceId == object.remote.sourceId) {
                         object.events = std::move(old->second.events);
                         object.loadedWindow = old->second.loadedWindow;
+                        // Ownership confidence is part of the response contract.
+                        // Keep the event snapshot visible, but invalidate a
+                        // response established under different calendar metadata.
+                        if (old->second.remote.primary != object.remote.primary ||
+                            old->second.remote.sharedWithUser != object.remote.sharedWithUser) {
+                            for (auto &event : object.events) event.properties.erase(currentUserResponseProperty);
+                            object.loadedWindow.reset();
+                        }
                     }
                 }
             }
@@ -330,6 +353,29 @@ Event CalendarObjectManager::updateOccurrence(const std::string &accountId, cons
     }, {}, true);
     return saved;
 }
+void CalendarObjectManager::deleteOccurrence(const std::string &accountId, const std::string &calendarId, const std::string &eventId) {
+    const auto target = calendar(calendarId);
+    if (!target || target->accountId != accountId)
+        throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "calendar does not belong to account");
+    if (target->remote.readOnly)
+        throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "calendar is read-only");
+    impl_->run(accountId, [&](const Impl::Session &session) {
+        const auto found = session.objects.find(calendarId);
+        if (found == session.objects.end()) throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "calendar is unavailable");
+        if (found->second.remote.readOnly) throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "calendar is read-only");
+        const auto item = std::find_if(found->second.events.begin(), found->second.events.end(), [&](const Event &e) { return e.id == eventId; });
+        if (item == found->second.events.end()) throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "occurrence is unavailable");
+        if (item->kind != EventKind::Event) throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "only calendar events can be deleted here");
+        auto original = *item; original.id = original.properties.at("external.event");
+        impl_->requireCurrent(session); session.provider->deleteOccurrence(found->second.remote, original);
+        return true;
+    }, [&](Impl::Session &session, bool) {
+        auto &events = session.objects.at(calendarId).events;
+        const auto item = std::find_if(events.begin(), events.end(), [&](const Event &event) { return event.id == eventId; });
+        if (item == events.end()) invalid("deleted occurrence is missing");
+        events.erase(item);
+    }, {}, true);
+}
 std::vector<RemoteTaskList> CalendarObjectManager::taskLists(const std::string &accountId) {
     {
         std::lock_guard lock(impl_->mutex);
@@ -358,8 +404,18 @@ std::vector<RemoteTaskList> CalendarObjectManager::taskLists(const std::string &
     }, {}, true);
     return result;
 }
+void CalendarObjectManager::linkTaskSource(const std::string &accountId, const std::string &sourceId) {
+    if (sourceId.size() > 1024 || sourceId.find('\0') != std::string::npos)
+        throw std::invalid_argument("invalid task source identifier");
+    impl_->run(accountId, [&](const Impl::Session &session) {
+        impl_->requireCurrent(session); session.provider->linkTaskSource(sourceId); return true;
+    }, [&](Impl::Session &session, bool) {
+        session.taskLists.clear(); session.taskListsLoaded = false;
+        session.readTaskLists.clear(); session.taskSnapshot.clear(); session.taskSnapshotLoaded = false;
+    }, {}, true);
+}
 std::vector<RemoteTask> CalendarObjectManager::readTasks(const std::string &accountId) {
-    struct TaskRead { std::vector<RemoteTask> tasks; std::vector<RemoteTaskList> destinations; };
+    struct TaskRead { std::vector<RemoteTask> tasks; std::vector<RemoteTaskList> destinations, lists; };
     std::vector<RemoteTask> result;
     impl_->run(accountId, [&](const Impl::Session &session) {
         impl_->requireCurrent(session);
@@ -367,7 +423,7 @@ std::vector<RemoteTask> CalendarObjectManager::readTasks(const std::string &acco
         if (lists.size() > impl_->limits.maximumCalendars)
             throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "task list count limit exceeded");
         std::set<std::string> listIds;
-        TaskRead snapshot;
+        TaskRead snapshot; snapshot.lists = lists;
         for (const auto &list : lists) {
             if (list.id.empty() || !listIds.insert(list.id).second || list.requiresConfirmation)
                 invalid("invalid task list identity");
@@ -383,6 +439,8 @@ std::vector<RemoteTask> CalendarObjectManager::readTasks(const std::string &acco
                 task.remoteId = task.id;
                 task.id = "external-task:" + component(accountId) + component(list.id) + component(task.remoteId);
                 task.accountId = accountId; task.listId = list.id; task.listTitle = list.title;
+                // A provider may restrict one item even when the enclosing list is writable.
+                task.readOnly = task.readOnly || list.readOnly;
                 snapshot.tasks.push_back(std::move(task));
             }
         }
@@ -395,9 +453,74 @@ std::vector<RemoteTask> CalendarObjectManager::readTasks(const std::string &acco
             session.taskLists = std::move(snapshot.destinations);
             session.taskListsLoaded = true;
         }
+        session.readTaskLists = std::move(snapshot.lists);
+        session.taskSnapshot = snapshot.tasks; session.taskSnapshotLoaded = true;
         result = std::move(snapshot.tasks);
     }, {}, true);
     return result;
+}
+RemoteTask CalendarObjectManager::updateTask(const std::string &accountId, const RemoteTask &expected, const RemoteTaskUpdate &change) {
+    if (expected.accountId != accountId || expected.id.empty() || expected.listId.empty() || expected.remoteId.empty())
+        throw std::invalid_argument("account-scoped task identity is required");
+    if ((expected.recurring || change.repeat) && !change.confirmSeries)
+        throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "recurring task changes require explicit series confirmation");
+    const auto validDate = [](const RemoteTaskDateUpdate &date) {
+        if ((date.date && date.instant) || (date.date && !date.zone.empty()) || (!date.instant && !date.zone.empty()) || (date.instant && date.zone.empty()))
+            throw std::invalid_argument("invalid task date change");
+        if (date.instant) (void)TimeZone(date.zone);
+    };
+    if (change.start) validDate(*change.start);
+    if (change.due) validDate(*change.due);
+    RemoteTask result;
+    impl_->run(accountId, [&](const Impl::Session &session) {
+        const auto item = std::find_if(session.taskSnapshot.begin(), session.taskSnapshot.end(), [&](const auto &task) { return task.id == expected.id; });
+        if (!session.taskSnapshotLoaded || item == session.taskSnapshot.end() || *item != expected)
+            throw ExternalCalendarError(ExternalCalendarErrorCode::Conflict, "task changed since it was read");
+        const auto list = std::find_if(session.readTaskLists.begin(), session.readTaskLists.end(), [&](const auto &value) { return value.id == expected.listId; });
+        if (list == session.readTaskLists.end() || list->requiresConfirmation)
+            throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "task list is unavailable");
+        if (list->readOnly || expected.readOnly)
+            throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "task list is read-only");
+        auto original = expected; original.id = expected.remoteId;
+        impl_->requireCurrent(session);
+        auto saved = session.provider->updateTask(*list, original, change);
+        const auto matchesDate = [](const RemoteTaskDateUpdate &date, const std::optional<Date> &day, const std::optional<Instant> &instant) {
+            return date.date == day && date.instant == instant;
+        };
+        if (saved.id != expected.remoteId || (change.title && saved.title != *change.title) ||
+            (change.description && saved.description != *change.description) || (change.completed && saved.completed != *change.completed) ||
+            (change.start && !matchesDate(*change.start, saved.startDate, saved.start)) ||
+            (change.due && !matchesDate(*change.due, saved.dueDate, saved.due)) || (change.repeat && saved.repeat != change.repeat))
+            invalid("provider did not confirm task changes");
+        saved.id = expected.id; saved.remoteId = expected.remoteId; saved.accountId = accountId;
+        saved.listId = expected.listId; saved.listTitle = expected.listTitle;
+        return saved;
+    }, [&](Impl::Session &session, RemoteTask saved) {
+        auto item = std::find_if(session.taskSnapshot.begin(), session.taskSnapshot.end(), [&](const auto &task) { return task.id == expected.id; });
+        if (item == session.taskSnapshot.end()) invalid("updated task is missing");
+        *item = saved; result = std::move(saved);
+    }, {}, true);
+    return result;
+}
+void CalendarObjectManager::deleteTask(const std::string &accountId, const RemoteTask &expected) {
+    if (expected.accountId != accountId || expected.id.empty() || expected.listId.empty() || expected.remoteId.empty())
+        throw std::invalid_argument("account-scoped task identity is required");
+    impl_->run(accountId, [&](const Impl::Session &session) {
+        const auto item = std::find_if(session.taskSnapshot.begin(), session.taskSnapshot.end(), [&](const auto &task) { return task.id == expected.id; });
+        if (!session.taskSnapshotLoaded || item == session.taskSnapshot.end() || *item != expected)
+            throw ExternalCalendarError(ExternalCalendarErrorCode::Conflict, "task changed since it was read");
+        const auto list = std::find_if(session.readTaskLists.begin(), session.readTaskLists.end(), [&](const auto &value) { return value.id == expected.listId; });
+        if (list == session.readTaskLists.end() || list->requiresConfirmation)
+            throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "task list is unavailable");
+        if (list->readOnly || expected.readOnly)
+            throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "task list is read-only");
+        auto original = expected; original.id = expected.remoteId;
+        impl_->requireCurrent(session); session.provider->deleteTask(*list, original); return true;
+    }, [&](Impl::Session &session, bool) {
+        auto item = std::find_if(session.taskSnapshot.begin(), session.taskSnapshot.end(), [&](const auto &task) { return task.id == expected.id; });
+        if (item == session.taskSnapshot.end()) invalid("deleted task is missing");
+        session.taskSnapshot.erase(item);
+    }, {}, true);
 }
 Event CalendarObjectManager::createTask(const std::string &accountId, const std::string &calendarId,
                                         const std::string &taskListId, Event draft, bool confirmUnverifiedSource) {
@@ -419,6 +542,7 @@ Event CalendarObjectManager::createTask(const std::string &accountId, const std:
         const auto list = std::find_if(session.taskLists.begin(), session.taskLists.end(), [&](const auto &item) { return item.id == taskListId; });
         if (!session.taskListsLoaded || list == session.taskLists.end())
             throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "task list does not belong to account");
+        if (list->readOnly) throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "task list is read-only");
         if (list->requiresConfirmation && !confirmUnverifiedSource)
             throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "task source requires explicit confirmation");
         impl_->requireCurrent(session);

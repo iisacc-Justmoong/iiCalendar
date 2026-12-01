@@ -320,3 +320,34 @@ checks calendar permissions and session ownership, and publishes only a confirme
 provider response. `update_occurrence` and a custom-provider callback expose the
 same contract to Python. A conflict or uncertain transport result must be surfaced
 to the caller; reconnecting or retrying is a host decision.
+
+## iisacc 웹 계정의 일정 동기화
+
+웹 계정의 `accountCalendar` GraphQL 작업은 이 모듈의 연결 문서와 계정 소유 일정을
+보관한다. 인증 및 HTTP 전송은 호스트가 담당하며, SDK는 iiAccountManager나 웹 서비스
+구현을 링크하지 않는다. C++의 `<iiCalendarIntegration/Sync.h>`는
+`encodeSyncEvent(event, owner, registry)`와 `decodeSyncEvent(bytes, owner, registry)`를
+제공한다. 이 함수는 기존 Store의 버전 있는 이진 형식을 사용하고 계정 소유자,
+이벤트 ID, 텍스트, 일정과 48 KiB 한도를 검증한다. 서버의 Base64 전송은 호스트가
+처리한다. 로컬 Store의 숫자 리비전은 기기별 값이고, 서버 리비전은 별개의 불투명
+문자열이다. 이벤트를 로컬 Store에 쓰면 그 Store가 새 리비전을 부여한다.
+
+`planCalendarSync(current, baseline)`은 이벤트 ID별 현재 로컬·원격 리비전과 마지막
+성공 동기화의 두 리비전을 비교한다. 업로드, 다운로드, 양쪽 삭제와 충돌을 반환하며
+동시에 수정된 일정은 자동으로 덮어쓰지 않는다. 호출자는 완전한 목록과 기준점을
+제공하고 각 성공 결과를 안전하게 기록해야 한다. 이 순수 함수는 네트워크, Store,
+로그인 상태나 외부 상태를 직접 호출하지 않는다. Python에는 `encode_sync_event`,
+`decode_sync_event`, `CalendarSyncState`, `CalendarSyncOperation`, `plan_calendar_sync`가
+대응한다. Python 코덱은 내장 캘린더 시스템 레지스트리를 사용한다. 사용자 정의
+시스템은 호출자가 레지스트리를 제공하는 C++ API를 사용한다.
+
+[`examples/iisacc-web-account/iisacc_web_sync.py`](../examples/iisacc-web-account/iisacc_web_sync.py)는
+호스트가 인증된 GraphQL 전송, 로컬 Store의 리비전 조건부 쓰기와 기준점 보관을
+주입하는 실행 순서를 보여준다. 전체 원격 목록을 같은 리비전으로 읽고 다운로드
+대상과 업로드를 미리 검증한다. 충돌이 하나라도 있으면 변경 없이 반환한다. 원격
+쓰기에는 이벤트와 목록 리비전을 함께 전달하고 로컬 쓰기에는 해당 Store 리비전을
+전달한다. `eventRevision`은 개별 일정의 버전이고 `eventsRevision`은 전체 목록의
+버전이므로 변경 없는 재저장에서도 각각 응답한 값을 유지한다. 예제는 자동 스케줄러나
+인증 UI가 아니며, 호출자가 완료·불확실한 응답과
+실패 뒤 재조정 및 충돌 해결을 관리한다. 기준점 저장 실패나 응답 손실은 자동 재시도하지
+않는다. 실제 계정의 저장 한도와 GraphQL 계약은 서비스의 계정 프로필 문서를 따른다.

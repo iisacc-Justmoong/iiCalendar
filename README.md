@@ -6,14 +6,37 @@ The installed consumer test uses the same build configuration as the SDK. This
 keeps the MSVC runtime and iterator ABI consistent for Debug and Release builds;
 consumer build failures include compiler and linker output in the test log.
 
-Package version: **0.2.1**. The 2026-10-19 patch-release report records the build,
-tests and installation of the former package. The current source exports the
-renamed package.
+Package version: **0.3.0**. `RemoteCalendar` and `RemoteTask` include provider
+metadata; rebuild native consumers against this version before switching the shared library.
+The 2026-10-19 patch-release report records the former package.
 
 
 C++23-based Qt non-dependent calendar SDK. It provides high-precision time, international calendar and timezone, schedule, to-do, activity, SQLite index, and data models for screen display. It does not reference the UI framework.
 
 Public headers and implementations are grouped by responsibility under `src/`. Include `<iiCalendarIntegration>` and use the `iiCalendarIntegration` namespace. The renamed CMake package exports `iiCalendarIntegration::iiCalendarIntegration`. Python users import `iicalendarintegration`. Rebuild consumers of the former `iiCalendar` package. Existing connection documents retain their account identities.
+
+When a provider can verify the connected account's invitation response, it is
+available in `Event.properties` under `currentUserResponseProperty` (Python:
+`CURRENT_USER_RESPONSE_PROPERTY`). Missing data remains unknown; responses
+belonging to another attendee or an unverified shared-calendar owner are not
+treated as the connected account's response. Microsoft calendars must explicitly
+indicate they are not shared before their default-calendar response is used.
+
+Verified Google video entry points and Microsoft online-meeting join URLs are
+available in `Event.links["conference"]`. Ordinary event page URLs remain
+separate; malformed or conflicting meeting addresses are not promoted to a
+conference link. The existing Python `Event.links` mapping exposes the same data.
+
+Connected event deletion and task title, notes, completion and deletion use the
+selected account and its last complete snapshot. Google and Microsoft writes
+carry the provider version in `If-Match`; an absent version is rejected. Device
+Reminders are read from the matching EventKit source and an explicitly linked
+source ID. Apple and Microsoft support date and basic recurrence edits with
+explicit series confirmation. Google Tasks exposes only a scheduled date; it
+does not expose task time, start date or recurrence editing. Google and Microsoft
+event creation accepts explicit guest addresses; EventKit does not create guests.
+Microsoft tasks with non-plain-text notes are read-only to preserve their contents.
+The SDK maps supported display alarms and reports unresolved provider reminders.
 
 ```sh
 python3 -B scripts/bootstrap_icu.py
@@ -27,7 +50,7 @@ cmake --install build --prefix "$HOME/.local/SDK/iiCalendarIntegration"
 If ICU already exists, specify `-DICU_ROOT=/path/to/icu` without bootstrap. The required dependencies are SQLite 3.37+, ICU 69+, and a C++23 compiler. Bootstrap validates the official ICU 78.3 archive, retains sources and libraries in `resources/dependencies/`, and removes its temporary build after completion. Network download is performed only during explicit bootstrap execution. The example target is opt-in with `-DIICALENDARINTEGRATION_BUILD_EXAMPLES=ON`. `install.sh` uses `build/` and the normal user SDK prefix; set `IICALENDARINTEGRATION_VALIDATE_INTEGRATION=1` to run the installed-consumer and Apple authorization tests. See [BuildLayout.md](docs/BuildLayout.md).
 
 ```cmake
-find_package(iiCalendarIntegration 0.2 CONFIG REQUIRED)
+find_package(iiCalendarIntegration 0.3 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE iiCalendarIntegration::iiCalendarIntegration)
 ```
 
@@ -55,6 +78,12 @@ It manages account-scoped snapshots, enable/disable, disconnect,
 credential-free connection restoration, expiry and stale-session isolation.
 Pass an initial window to a connector or call `synchronize` to publish the
 calendar list and all occurrences for that window together.
+`updateOccurrenceIfUnchanged` and Python's `update_occurrence_if_unchanged`
+require the account-scoped event snapshot captured by the caller. A refreshed
+or missing occurrence fails with `Conflict` before a provider write begins;
+provider version checks still apply to changes outside the local snapshot.
+Google and Microsoft occurrence edits are rejected before sending a request if
+the provider did not supply an event version for conditional writing.
 The native library remains Qt-free. A header-only adapter reads verified
 iiAccountManager 0.2.9+ session bindings and their effective credential expiry.
 See [Accounts](docs/Accounts.md) for the public API and complete host wiring.

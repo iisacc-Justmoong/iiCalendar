@@ -78,10 +78,23 @@ public:
     // Edit only one loaded occurrence on the worker; failures preserve the snapshot.
     [[nodiscard]] Event updateOccurrence(const std::string &accountId, const std::string &calendarId,
                                          const std::string &eventId, const EventOccurrenceUpdate &change);
+    // Atomically compare the account-scoped snapshot with the caller's edit
+    // baseline before writing. A mismatch returns Conflict without provider I/O.
+    // Call on the worker; the expected event remains caller-owned.
+    [[nodiscard]] Event updateOccurrenceIfUnchanged(const std::string &accountId, const std::string &calendarId,
+        const std::string &eventId, const Event &expected, const EventOccurrenceUpdate &change);
+    // Compare the account-scoped snapshot under the account busy guard before
+    // deleting a single occurrence; failures leave the snapshot unchanged.
+    void deleteOccurrenceIfUnchanged(const std::string &accountId, const std::string &calendarId,
+                                     const std::string &eventId, const Event &expected);
     // Resolve task lists for a connected account without exposing credentials.
     [[nodiscard]] std::vector<RemoteTaskList> taskLists(const std::string &accountId);
     // Read a complete account-scoped task snapshot without publishing partial results.
     [[nodiscard]] std::vector<RemoteTask> readTasks(const std::string &accountId);
+    // Link an explicitly approved task source for this attached account.
+    void linkTaskSource(const std::string &accountId, const std::string &sourceId);
+    [[nodiscard]] RemoteTask updateTask(const std::string &accountId, const RemoteTask &expected, const RemoteTaskUpdate &change);
+    void deleteTask(const std::string &accountId, const RemoteTask &expected);
     // Create in a previously resolved list of that account; no event snapshot reload occurs.
     [[nodiscard]] Event createTask(const std::string &accountId, const std::string &calendarId,
                                    const std::string &taskListId, Event draft, bool confirmUnverifiedSource = false);

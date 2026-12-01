@@ -21,14 +21,14 @@
       "document_id": "urn:iisacc:document:9349439802dd915625847f4cf00dc0bbcf8e3e6c99b98f8b500d074724afd1c4",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "7f45e5cdde4be01cb32ab28cfe5fb9303abbaf2a930de6d4efce9de34393dcb1",
+      "source_sha256": "ee7300d81f55523a26b24a35147d3bf6f6a144656c3daed806bd07fe213967c4",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:355431a85386b8c877d6194f697d848ecf57a6c90d23072b8815409b23867709",
       "source": "docs/Accounts.md",
       "agent_json": "docs/Accounts.agent.json",
-      "source_sha256": "f7b1feeefc54ebd03bc281a17921ef781daeec4cd8b1c3c2a81cefb20ccf6f15",
+      "source_sha256": "bb228b8f599d589ebf9061a4571e0c88626ff1624db72b944a34757d983b4cad",
       "role": "guide"
     },
     {
@@ -56,7 +56,7 @@
       "document_id": "urn:iisacc:document:ae0a84b06de613545bd246e9ce672ea6c1d8ab5386c19c5a50bdbc2dcbc0c4ee",
       "source": "docs/ExternalCalendars.md",
       "agent_json": "docs/ExternalCalendars.agent.json",
-      "source_sha256": "e8d1e36533549ac00895e449529ae4b95601ef09435037b24325ddd29bc0ffe3",
+      "source_sha256": "d5f9df51bd5acb2bcd225a3e434223b37bf6c52ddee66d45491c13ead8ef0406",
       "role": "guide"
     },
     {
@@ -91,7 +91,7 @@
       "document_id": "urn:iisacc:document:8017417a3cf3fad09821400199eb7e963518bd7716b4b58833be8cea3cc85dac",
       "source": "docs/Validation.md",
       "agent_json": "docs/Validation.agent.json",
-      "source_sha256": "6713482d02956aca3f447e42ef0f550406f3cd4e1baf051a76c73066ab1a3c95",
+      "source_sha256": "55518691760678902a3f90dc7b2168310f0bfab76bc488629048219d4e0b9f58",
       "role": "guide"
     },
     {
@@ -125,7 +125,7 @@
   },
   "provenance": {
     "generator": "workspace-docs",
-    "version": "1.0.0",
+    "version": "1.0.0-compatible-manual",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

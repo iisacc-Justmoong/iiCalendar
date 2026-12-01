@@ -358,6 +358,47 @@ Event CalendarAccountManager::updateOccurrence(const std::string &accountId, con
     result.properties["external.subject"] = std::move(subject);
     return result;
 }
+Event CalendarAccountManager::updateOccurrenceIfUnchanged(const std::string &accountId, const std::string &calendarId,
+                                                          const std::string &eventId, const Event &expected,
+                                                          const EventOccurrenceUpdate &change) {
+    const auto context = impl_->capture();
+    Event result; std::string subject;
+    // The account's busy guard covers both the comparison and provider write,
+    // so no account refresh can replace the snapshot between these operations.
+    impl_->run(context, accountId, [&](CalendarObjectManager &objects, const CalendarAccount &value, const auto &, bool bound) {
+        if (!bound) fail(Code::AuthenticationRequired, "calendar connection must be reattached before writing");
+        const auto object = objects.calendar(calendarId);
+        if (!object || object->accountId != value.id) fail(Code::NotFound, "calendar does not belong to account");
+        const auto item = std::find_if(object->events.begin(), object->events.end(), [&](const Event &event) { return event.id == eventId; });
+        if (item == object->events.end()) fail(Code::Conflict, "calendar occurrence changed or disappeared");
+        auto current = *item;
+        current.ownerId = context->workspace.ownerId;
+        if (context->session) current.properties["iisacc.subject"] = context->session->subject;
+        current.properties["external.subject"] = value.subject;
+        if (current != expected) fail(Code::Conflict, "calendar occurrence changed since editing began");
+        result = objects.updateOccurrence(value.id, calendarId, eventId, change); subject = value.subject;
+    }, {}, true);
+    result.ownerId = context->workspace.ownerId;
+    if (context->session) result.properties["iisacc.subject"] = context->session->subject;
+    result.properties["external.subject"] = std::move(subject);
+    return result;
+}
+void CalendarAccountManager::deleteOccurrenceIfUnchanged(const std::string &accountId, const std::string &calendarId,
+                                                          const std::string &eventId, const Event &expected) {
+    const auto context = impl_->capture();
+    impl_->run(context, accountId, [&](CalendarObjectManager &objects, const CalendarAccount &value, const auto &, bool bound) {
+        if (!bound) fail(Code::AuthenticationRequired, "calendar connection must be reattached before writing");
+        const auto object = objects.calendar(calendarId);
+        if (!object || object->accountId != value.id) fail(Code::NotFound, "calendar does not belong to account");
+        const auto item = std::find_if(object->events.begin(), object->events.end(), [&](const Event &event) { return event.id == eventId; });
+        if (item == object->events.end()) fail(Code::Conflict, "calendar occurrence changed or disappeared");
+        auto current = *item; current.ownerId = context->workspace.ownerId;
+        if (context->session) current.properties["iisacc.subject"] = context->session->subject;
+        current.properties["external.subject"] = value.subject;
+        if (current != expected) fail(Code::Conflict, "calendar occurrence changed since confirmation began");
+        objects.deleteOccurrence(value.id, calendarId, eventId);
+    }, {}, true);
+}
 std::vector<RemoteTaskList> CalendarAccountManager::taskLists(const std::string &accountId) {
     std::vector<RemoteTaskList> result;
     impl_->run(impl_->capture(), accountId, [&](CalendarObjectManager &objects, const CalendarAccount &value, const auto &, bool bound) {
@@ -373,6 +414,26 @@ std::vector<RemoteTask> CalendarAccountManager::readTasks(const std::string &acc
         result = objects.readTasks(value.id);
     }, {}, true);
     return result;
+}
+void CalendarAccountManager::linkTaskSource(const std::string &accountId, const std::string &sourceId) {
+    impl_->run(impl_->capture(), accountId, [&](CalendarObjectManager &objects, const CalendarAccount &value, const auto &, bool bound) {
+        if (!bound) fail(Code::AuthenticationRequired, "calendar connection must be reattached before linking a task source");
+        objects.linkTaskSource(value.id, sourceId);
+    }, {}, true);
+}
+RemoteTask CalendarAccountManager::updateTask(const std::string &accountId, const RemoteTask &expected, const RemoteTaskUpdate &change) {
+    RemoteTask result;
+    impl_->run(impl_->capture(), accountId, [&](CalendarObjectManager &objects, const CalendarAccount &value, const auto &, bool bound) {
+        if (!bound) fail(Code::AuthenticationRequired, "calendar connection must be reattached before writing tasks");
+        result = objects.updateTask(value.id, expected, change);
+    }, {}, true);
+    return result;
+}
+void CalendarAccountManager::deleteTask(const std::string &accountId, const RemoteTask &expected) {
+    impl_->run(impl_->capture(), accountId, [&](CalendarObjectManager &objects, const CalendarAccount &value, const auto &, bool bound) {
+        if (!bound) fail(Code::AuthenticationRequired, "calendar connection must be reattached before deleting tasks");
+        objects.deleteTask(value.id, expected);
+    }, {}, true);
 }
 Event CalendarAccountManager::createTask(const std::string &accountId, const std::string &calendarId,
                                          const std::string &taskListId, Event draft, bool confirmUnverifiedSource) {

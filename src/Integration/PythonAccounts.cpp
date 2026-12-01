@@ -1,6 +1,7 @@
 // Native Python facade for the provider-neutral CalendarAccountManager.
 // Python owns OAuth callbacks and must keep the interpreter alive for all calls.
 #include <iiCalendarIntegration/Accounts.h>
+#include <iiCalendarIntegration/Sync.h>
 #include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -50,6 +51,7 @@ PyObject *calendarErrorType = nullptr;
 
 PYBIND11_MODULE(iicalendarintegration, m) {
     m.doc() = "Native, provider-neutral calendar account connections.";
+    m.attr("CURRENT_USER_RESPONSE_PROPERTY") = currentUserResponseProperty;
     py::enum_<ExternalCalendarErrorCode>(m, "ExternalCalendarErrorCode")
         .value("AuthenticationRequired", ExternalCalendarErrorCode::AuthenticationRequired)
         .value("PermissionDenied", ExternalCalendarErrorCode::PermissionDenied)
@@ -116,6 +118,29 @@ PYBIND11_MODULE(iicalendarintegration, m) {
         .def_readwrite("participants", &Event::participants).def_readwrite("attachments", &Event::attachments).def_readwrite("alarms", &Event::alarms).def_readwrite("recurrence", &Event::recurrence)
         .def_readwrite("tags", &Event::tags).def_readwrite("properties", &Event::properties).def_readwrite("links", &Event::links)
         .def_property_readonly("revision", [](const Event &e) { return e.revision; });
+    // Python owns the returned bytes and state snapshots; the caller controls
+    // transport and baseline persistence, as in the C++ interface.
+    m.def("encode_sync_event", [](const Event &event, const std::string &owner) {
+        const auto bytes = encodeSyncEvent(event, owner, CalendarRegistry{});
+        return py::bytes(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+    });
+    m.def("decode_sync_event", [](py::bytes input, const std::string &owner) {
+        const std::string bytes = input;
+        return decodeSyncEvent(std::as_bytes(std::span(bytes.data(), bytes.size())), owner, CalendarRegistry{});
+    });
+    py::enum_<CalendarSyncOperation>(m, "CalendarSyncOperation")
+        .value("Upload", CalendarSyncOperation::Upload).value("Download", CalendarSyncOperation::Download)
+        .value("DeleteRemote", CalendarSyncOperation::DeleteRemote).value("DeleteLocal", CalendarSyncOperation::DeleteLocal)
+        .value("Conflict", CalendarSyncOperation::Conflict);
+    py::class_<CalendarSyncState>(m, "CalendarSyncState")
+        .def(py::init([](std::string id, std::optional<std::uint64_t> local, std::optional<std::string> remote) {
+            return CalendarSyncState{std::move(id), local, std::move(remote)};
+        }), py::arg("id"), py::arg("local_revision"), py::arg("remote_revision"))
+        .def_readwrite("id", &CalendarSyncState::id).def_readwrite("local_revision", &CalendarSyncState::localRevision)
+        .def_readwrite("remote_revision", &CalendarSyncState::remoteRevision);
+    py::class_<CalendarSyncChange>(m, "CalendarSyncChange").def_readonly("id", &CalendarSyncChange::id)
+        .def_readonly("operation", &CalendarSyncChange::operation);
+    m.def("plan_calendar_sync", &planCalendarSync, py::arg("current"), py::arg("baseline"));
     py::class_<EventOccurrenceUpdate>(m, "EventOccurrenceUpdate").def(py::init<>())
         .def_readwrite("title", &EventOccurrenceUpdate::title).def_readwrite("schedule", &EventOccurrenceUpdate::schedule);
     py::class_<ExternalAccount>(m, "ExternalAccount").def(py::init<std::string, std::string, std::string>())
@@ -124,17 +149,30 @@ PYBIND11_MODULE(iicalendarintegration, m) {
         .def_readwrite("title", &RemoteCalendar::title).def_readwrite("description", &RemoteCalendar::description)
         .def_readwrite("color", &RemoteCalendar::color).def_readwrite("zone", &RemoteCalendar::zone)
         .def_readwrite("source_id", &RemoteCalendar::sourceId).def_readwrite("source_name", &RemoteCalendar::sourceName)
-        .def_readwrite("primary", &RemoteCalendar::primary).def_readwrite("read_only", &RemoteCalendar::readOnly);
+        .def_readwrite("primary", &RemoteCalendar::primary).def_readwrite("read_only", &RemoteCalendar::readOnly)
+        .def_readwrite("shared_with_user", &RemoteCalendar::sharedWithUser);
     py::class_<RemoteTaskList>(m, "RemoteTaskList").def(py::init<>()).def_readwrite("id", &RemoteTaskList::id)
         .def_readwrite("title", &RemoteTaskList::title).def_readwrite("is_default", &RemoteTaskList::isDefault)
         .def_readwrite("source_id", &RemoteTaskList::sourceId).def_readwrite("source_name", &RemoteTaskList::sourceName)
-        .def_readwrite("requires_confirmation", &RemoteTaskList::requiresConfirmation);
+        .def_readwrite("requires_confirmation", &RemoteTaskList::requiresConfirmation).def_readwrite("read_only", &RemoteTaskList::readOnly);
     py::class_<RemoteTask>(m, "RemoteTask").def(py::init<>()).def_readwrite("id", &RemoteTask::id)
         .def_readwrite("remote_id", &RemoteTask::remoteId).def_readwrite("account_id", &RemoteTask::accountId)
         .def_readwrite("list_id", &RemoteTask::listId).def_readwrite("list_title", &RemoteTask::listTitle)
         .def_readwrite("title", &RemoteTask::title).def_readwrite("description", &RemoteTask::description)
         .def_readwrite("completed", &RemoteTask::completed).def_readwrite("due_date", &RemoteTask::dueDate)
-        .def_readwrite("start", &RemoteTask::start).def_readwrite("due", &RemoteTask::due);
+        .def_readwrite("start", &RemoteTask::start).def_readwrite("due", &RemoteTask::due)
+        .def_readwrite("start_date", &RemoteTask::startDate).def_readwrite("start_zone", &RemoteTask::startZone)
+        .def_readwrite("due_zone", &RemoteTask::dueZone).def_readwrite("repeat", &RemoteTask::repeat)
+        .def_readwrite("version", &RemoteTask::version).def_readwrite("recurring", &RemoteTask::recurring)
+        .def_readwrite("shared_assignment", &RemoteTask::sharedAssignment).def_readwrite("read_only", &RemoteTask::readOnly);
+    py::class_<RemoteTaskDateUpdate>(m, "RemoteTaskDateUpdate").def(py::init<>())
+        .def_readwrite("date", &RemoteTaskDateUpdate::date).def_readwrite("instant", &RemoteTaskDateUpdate::instant)
+        .def_readwrite("zone", &RemoteTaskDateUpdate::zone);
+    py::class_<RemoteTaskUpdate>(m, "RemoteTaskUpdate").def(py::init<>())
+        .def_readwrite("title", &RemoteTaskUpdate::title).def_readwrite("description", &RemoteTaskUpdate::description)
+        .def_readwrite("completed", &RemoteTaskUpdate::completed).def_readwrite("start", &RemoteTaskUpdate::start)
+        .def_readwrite("due", &RemoteTaskUpdate::due).def_readwrite("repeat", &RemoteTaskUpdate::repeat)
+        .def_readwrite("confirm_series", &RemoteTaskUpdate::confirmSeries);
     py::class_<CalendarObject>(m, "CalendarObject").def_readonly("id", &CalendarObject::id).def_readonly("account_id", &CalendarObject::accountId)
         .def_readonly("provider_id", &CalendarObject::providerId).def_readonly("remote", &CalendarObject::remote)
         .def_readonly("events", &CalendarObject::events).def_readonly("loaded_window", &CalendarObject::loadedWindow);
@@ -214,8 +252,15 @@ PYBIND11_MODULE(iicalendarintegration, m) {
         .def("synchronize", &CalendarAccountManager::synchronize, py::call_guard<py::gil_scoped_release>())
         .def("create_event", &CalendarAccountManager::createEvent, py::call_guard<py::gil_scoped_release>())
         .def("update_occurrence", &CalendarAccountManager::updateOccurrence, py::call_guard<py::gil_scoped_release>())
+        .def("update_occurrence_if_unchanged", &CalendarAccountManager::updateOccurrenceIfUnchanged,
+             py::call_guard<py::gil_scoped_release>())
+        .def("delete_occurrence_if_unchanged", &CalendarAccountManager::deleteOccurrenceIfUnchanged,
+             py::call_guard<py::gil_scoped_release>())
         .def("task_lists", &CalendarAccountManager::taskLists, py::call_guard<py::gil_scoped_release>())
         .def("read_tasks", &CalendarAccountManager::readTasks, py::call_guard<py::gil_scoped_release>())
+        .def("link_task_source", &CalendarAccountManager::linkTaskSource, py::call_guard<py::gil_scoped_release>())
+        .def("update_task", &CalendarAccountManager::updateTask, py::call_guard<py::gil_scoped_release>())
+        .def("delete_task", &CalendarAccountManager::deleteTask, py::call_guard<py::gil_scoped_release>())
         .def("create_task", &CalendarAccountManager::createTask, py::arg("account_id"), py::arg("calendar_id"),
              py::arg("task_list_id"), py::arg("draft"), py::arg("confirm_unverified_source") = false,
              py::call_guard<py::gil_scoped_release>())

@@ -18,6 +18,12 @@ std::vector<RemoteCalendar> AppleCalendarProvider::calendars() { unsupported(); 
 std::vector<Event> AppleCalendarProvider::events(const RemoteCalendar &, TimeRange) { unsupported(); }
 Event AppleCalendarProvider::createEvent(const RemoteCalendar &, const Event &) { unsupported(); }
 Event AppleCalendarProvider::updateOccurrence(const RemoteCalendar &, const Event &, const EventOccurrenceUpdate &) { unsupported(); }
+void AppleCalendarProvider::deleteOccurrence(const RemoteCalendar &, const Event &) { unsupported(); }
 std::vector<RemoteTaskList> AppleCalendarProvider::taskLists() { unsupported(); }
+std::vector<RemoteTaskList> AppleCalendarProvider::allTaskLists() { unsupported(); }
+void AppleCalendarProvider::linkTaskSource(const std::string &) { unsupported(); }
+std::vector<RemoteTask> AppleCalendarProvider::tasks(const RemoteTaskList &) { unsupported(); }
+RemoteTask AppleCalendarProvider::updateTask(const RemoteTaskList &, const RemoteTask &, const RemoteTaskUpdate &) { unsupported(); }
+void AppleCalendarProvider::deleteTask(const RemoteTaskList &, const RemoteTask &) { unsupported(); }
 Event AppleCalendarProvider::createTask(const RemoteTaskList &, const Event &, bool) { unsupported(); }
 }
