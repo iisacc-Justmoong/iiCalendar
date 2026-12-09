@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "ee7300d81f55523a26b24a35147d3bf6f6a144656c3daed806bd07fe213967c4",
-    "bytes": 8697,
-    "line_count": 133,
+    "sha256": "252f246c627df8b7e0d7d75d5ace9128fe1cc593abfd09aa5ab4eda8c4d9a7e1",
+    "bytes": 9267,
+    "line_count": 147,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -68,7 +68,7 @@
     },
     {
       "kind": "paragraph",
-      "id": "b000057",
+      "id": "b000007",
       "start_line": 9,
       "end_line": 11,
       "raw": "Package version: **0.3.0**. `RemoteCalendar` and `RemoteTask` include provider\nmetadata; rebuild native consumers against this version before switching the shared library.\nThe 2026-10-19 patch-release report records the former package.\n"
@@ -77,81 +77,88 @@
       "id": "b000008",
       "kind": "blank",
       "start_line": 12,
-      "end_line": 13,
-      "raw": "\n\n"
+      "end_line": 12,
+      "raw": "\n"
     },
     {
       "id": "b000009",
+      "kind": "blank",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "\n"
+    },
+    {
+      "id": "b000010",
       "kind": "paragraph",
       "start_line": 14,
       "end_line": 14,
       "raw": "C++23-based Qt non-dependent calendar SDK. It provides high-precision time, international calendar and timezone, schedule, to-do, activity, SQLite index, and data models for screen display. It does not reference the UI framework.\n"
     },
     {
-      "id": "b000010",
+      "id": "b000011",
       "kind": "blank",
       "start_line": 15,
       "end_line": 15,
       "raw": "\n"
     },
     {
-      "id": "b000011",
+      "id": "b000012",
       "kind": "paragraph",
       "start_line": 16,
       "end_line": 16,
       "raw": "Public headers and implementations are grouped by responsibility under `src/`. Include `<iiCalendarIntegration>` and use the `iiCalendarIntegration` namespace. The renamed CMake package exports `iiCalendarIntegration::iiCalendarIntegration`. Python users import `iicalendarintegration`. Rebuild consumers of the former `iiCalendar` package. Existing connection documents retain their account identities.\n"
     },
     {
-      "id": "b000012",
+      "id": "b000013",
       "kind": "blank",
       "start_line": 17,
       "end_line": 17,
       "raw": "\n"
     },
     {
-      "id": "b000013",
+      "id": "b000014",
       "kind": "paragraph",
       "start_line": 18,
       "end_line": 23,
       "raw": "When a provider can verify the connected account's invitation response, it is\navailable in `Event.properties` under `currentUserResponseProperty` (Python:\n`CURRENT_USER_RESPONSE_PROPERTY`). Missing data remains unknown; responses\nbelonging to another attendee or an unverified shared-calendar owner are not\ntreated as the connected account's response. Microsoft calendars must explicitly\nindicate they are not shared before their default-calendar response is used.\n"
     },
     {
+      "id": "b000015",
       "kind": "blank",
       "start_line": 24,
       "end_line": 24,
-      "raw": "\n",
-      "id": "b000014"
+      "raw": "\n"
     },
     {
       "kind": "paragraph",
       "start_line": 25,
       "end_line": 28,
       "raw": "Verified Google video entry points and Microsoft online-meeting join URLs are\navailable in `Event.links[\"conference\"]`. Ordinary event page URLs remain\nseparate; malformed or conflicting meeting addresses are not promoted to a\nconference link. The existing Python `Event.links` mapping exposes the same data.\n",
-      "id": "b000015"
+      "id": "b000016"
     },
     {
+      "id": "b000017",
       "kind": "blank",
-      "id": "b000058",
       "start_line": 29,
       "end_line": 29,
       "raw": "\n"
     },
     {
       "kind": "paragraph",
-      "id": "b000061",
+      "id": "b000018",
       "start_line": 30,
       "end_line": 39,
       "raw": "Connected event deletion and task title, notes, completion and deletion use the\nselected account and its last complete snapshot. Google and Microsoft writes\ncarry the provider version in `If-Match`; an absent version is rejected. Device\nReminders are read from the matching EventKit source and an explicitly linked\nsource ID. Apple and Microsoft support date and basic recurrence edits with\nexplicit series confirmation. Google Tasks exposes only a scheduled date; it\ndoes not expose task time, start date or recurrence editing. Google and Microsoft\nevent creation accepts explicit guest addresses; EventKit does not create guests.\nMicrosoft tasks with non-plain-text notes are read-only to preserve their contents.\nThe SDK maps supported display alarms and reports unresolved provider reminders.\n"
     },
     {
-      "id": "b000016",
+      "id": "b000019",
       "kind": "blank",
       "start_line": 40,
       "end_line": 40,
       "raw": "\n"
     },
     {
-      "id": "b000017",
+      "id": "b000020",
       "kind": "fenced_code",
       "start_line": 41,
       "end_line": 48,
@@ -161,28 +168,28 @@
       "closed": true
     },
     {
-      "id": "b000018",
+      "id": "b000021",
       "kind": "blank",
       "start_line": 49,
       "end_line": 49,
       "raw": "\n"
     },
     {
-      "id": "b000019",
+      "id": "b000022",
       "kind": "paragraph",
       "start_line": 50,
       "end_line": 50,
       "raw": "If ICU already exists, specify `-DICU_ROOT=/path/to/icu` without bootstrap. The required dependencies are SQLite 3.37+, ICU 69+, and a C++23 compiler. Bootstrap validates the official ICU 78.3 archive, retains sources and libraries in `resources/dependencies/`, and removes its temporary build after completion. Network download is performed only during explicit bootstrap execution. The example target is opt-in with `-DIICALENDARINTEGRATION_BUILD_EXAMPLES=ON`. `install.sh` uses `build/` and the normal user SDK prefix; set `IICALENDARINTEGRATION_VALIDATE_INTEGRATION=1` to run the installed-consumer and Apple authorization tests. See [BuildLayout.md](docs/BuildLayout.md).\n"
     },
     {
-      "id": "b000020",
+      "id": "b000023",
       "kind": "blank",
       "start_line": 51,
       "end_line": 51,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000024",
       "kind": "fenced_code",
       "start_line": 52,
       "end_line": 55,
@@ -192,56 +199,56 @@
       "closed": true
     },
     {
-      "id": "b000022",
+      "id": "b000025",
       "kind": "blank",
       "start_line": 56,
       "end_line": 56,
       "raw": "\n"
     },
     {
-      "id": "b000023",
+      "id": "b000026",
       "kind": "paragraph",
       "start_line": 57,
       "end_line": 57,
       "raw": "Installation consumers require SQLite and ICU development package or `ICU_ROOT`. The top-level SDK installer is auto-discovered via CMakeLists.txt. To update the actual user installation on the host, use the SDK installer's `--only iiCalendarIntegration` and the desired prefix.\n"
     },
     {
-      "id": "b000024",
+      "id": "b000027",
       "kind": "blank",
       "start_line": 58,
       "end_line": 58,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000028",
       "kind": "paragraph",
       "start_line": 59,
       "end_line": 59,
       "raw": "The specific supported scope, time scales, recurrence rules, and storage contracts are recorded in [design documentation](docs/Design.md); the scope of tests and platform verification is recorded in [verification documentation](docs/Validation.md).\n"
     },
     {
-      "id": "b000026",
+      "id": "b000029",
       "kind": "blank",
       "start_line": 60,
       "end_line": 60,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000030",
       "kind": "paragraph",
       "start_line": 61,
       "end_line": 70,
       "raw": "`Store` can also use an already-open `std::shared_ptr<sqlite3>` supplied by the\napplication. The application supplies a deleter that closes the connection and\nmust give the store exclusive use of that connection for its lifetime. This\npermits application-owned connection setup; `Store::inMemory()` opens an\nin-memory database without creating a file. For persistent databases and\naccount documents, the separately configured [file-provider consumer](examples/file-provider)\nshows application-owned composition with iiFileProvider. The former `Store(path)`\nand account `saveConnections(path)` / `loadConnections(path)` members have been\nremoved: applications must migrate to the consumer adapter or supply their own\nconnection and document I/O. Rebuild existing consumers against the new API.\n"
     },
     {
-      "id": "b000028",
+      "id": "b000031",
       "kind": "blank",
       "start_line": 71,
       "end_line": 71,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000032",
       "kind": "heading",
       "start_line": 72,
       "end_line": 72,
@@ -250,7 +257,7 @@
       "title": "Accounts and external calendars"
     },
     {
-      "id": "b000030",
+      "id": "b000033",
       "kind": "blank",
       "start_line": 73,
       "end_line": 73,
@@ -258,62 +265,62 @@
     },
     {
       "kind": "paragraph",
-      "id": "b000056",
+      "id": "b000034",
       "start_line": 74,
       "end_line": 92,
       "raw": "`CalendarAccountManager` connects Google, Microsoft/Outlook, device-managed\nApple and custom providers in a host-owned workspace, with an optional\nauthenticated iisacc session for existing integrations.\nIt manages account-scoped snapshots, enable/disable, disconnect,\ncredential-free connection restoration, expiry and stale-session isolation.\nPass an initial window to a connector or call `synchronize` to publish the\ncalendar list and all occurrences for that window together.\n`updateOccurrenceIfUnchanged` and Python's `update_occurrence_if_unchanged`\nrequire the account-scoped event snapshot captured by the caller. A refreshed\nor missing occurrence fails with `Conflict` before a provider write begins;\nprovider version checks still apply to changes outside the local snapshot.\nGoogle and Microsoft occurrence edits are rejected before sending a request if\nthe provider did not supply an event version for conditional writing.\nThe native library remains Qt-free. A header-only adapter reads verified\niiAccountManager 0.2.9+ session bindings and their effective credential expiry.\nSee [Accounts](docs/Accounts.md) for the public API and complete host wiring.\nThe account-SDK integration test is configured separately from\n`examples/iisacc-bridge`; iiCalendarIntegration's own CMake does not find or link that SDK.\nThe calendar library itself does not link iiFileProvider Native.\n"
     },
     {
-      "id": "b000032",
+      "id": "b000035",
       "kind": "blank",
       "start_line": 93,
       "end_line": 93,
       "raw": "\n"
     },
     {
-      "id": "b000033",
+      "id": "b000036",
       "kind": "paragraph",
       "start_line": 94,
       "end_line": 98,
       "raw": "The host owns OAuth, token refresh and secure credential custody. The SDK\nresolves/pins Google and Microsoft account identity, performs calendar reads and\nvalidates bounded snapshots. Apple uses the OS EventKit accounts and requires\nexplicit full-access authorization. Default HTTPS uses libcurl 7.85+; with\n`-DIICALENDARINTEGRATION_WITH_CURL=OFF`, inject `CalendarHttpGet`.\n"
     },
     {
-      "id": "b000034",
+      "id": "b000037",
       "kind": "blank",
       "start_line": 99,
       "end_line": 99,
       "raw": "\n"
     },
     {
-      "id": "b000035",
+      "id": "b000038",
       "kind": "paragraph",
       "start_line": 100,
       "end_line": 102,
       "raw": "`CalendarObjectManager` remains the lower-level provider-object primitive used\nby the account facade. Its calendar/event formats, refresh rules and platform\nauthorization contract are in [External calendars](docs/ExternalCalendars.md).\n"
     },
     {
-      "id": "b000036",
+      "id": "b000039",
       "kind": "blank",
       "start_line": 103,
       "end_line": 103,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000040",
       "kind": "paragraph",
       "start_line": 104,
       "end_line": 104,
       "raw": "The optional `iicalendarintegration` Python account API, build requirements and examples are documented in [Accounts.md](docs/Accounts.md#python-account-api-contract).\n"
     },
     {
-      "id": "b000038",
+      "id": "b000041",
       "kind": "blank",
       "start_line": 105,
       "end_line": 105,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000042",
       "kind": "heading",
       "start_line": 106,
       "end_line": 106,
@@ -322,113 +329,228 @@
       "title": "License"
     },
     {
-      "id": "b000040",
+      "id": "b000043",
       "kind": "blank",
       "start_line": 107,
       "end_line": 107,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000044",
       "kind": "paragraph",
       "start_line": 108,
       "end_line": 108,
       "raw": "SPDX-License-Identifier: Apache-2.0\n"
     },
     {
-      "id": "b000042",
+      "id": "b000045",
       "kind": "blank",
       "start_line": 109,
       "end_line": 109,
       "raw": "\n"
     },
     {
-      "id": "b000043",
       "kind": "paragraph",
       "start_line": 110,
-      "end_line": 112,
-      "raw": "The original code and documentation in this repository are licensed under the\n[Apache License 2.0](LICENSE). Third-party code, libraries, fonts, tools, and model\nweights retain their respective licenses.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 113,
-      "end_line": 113,
-      "raw": "\n"
-    },
-    {
-      "id": "b000045",
-      "kind": "heading",
-      "start_line": 114,
       "end_line": 114,
-      "raw": "## Source header layout\n",
-      "level": 2,
-      "title": "Source header layout"
+      "raw": "iiCalendarIntegration is an iiSDK module licensed under the\n[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).\nThe copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this\ndistribution is in [NOTICE](NOTICE). The Korean statement of the same policy\nis [docs/License.md](docs/License.md).\n",
+      "id": "b000046"
     },
     {
-      "id": "b000046",
+      "id": "b000047",
       "kind": "blank",
       "start_line": 115,
       "end_line": 115,
       "raw": "\n"
     },
     {
-      "id": "b000047",
       "kind": "paragraph",
       "start_line": 116,
-      "end_line": 120,
-      "raw": "Public headers and implementations live together under `src/`, grouped by chronology, events, storage, presentation, integrations and security. See [source layout](docs/SourceLayout.md).\nThere is no separate authored `include/` tree. The module provides the\n`<iiCalendarIntegration>` entry. Installation places only public\nheaders in the package include directory. Generated export headers belong to\n`build/`, not to the authored source tree.\n"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 121,
-      "end_line": 121,
-      "raw": "\n"
+      "end_line": 117,
+      "raw": "Third-party and vendored code, libraries, fonts, tools, and model weights\nkeep their original licenses.\n",
+      "id": "b000048"
     },
     {
       "id": "b000049",
-      "kind": "paragraph",
-      "start_line": 122,
-      "end_line": 124,
-      "raw": "Validate this layout from the SDK workspace with\n`python3 -B tests/test_source_header_layout.py`. Reconfigure, build, run CTest,\nand verify a staged installed consumer after changing source/header paths.\n"
-    },
-    {
-      "id": "b000050",
       "kind": "blank",
-      "start_line": 125,
-      "end_line": 125,
+      "start_line": 118,
+      "end_line": 118,
       "raw": "\n"
     },
     {
-      "id": "b000051",
       "kind": "paragraph",
-      "start_line": 126,
-      "end_line": 126,
-      "raw": "<!-- workspace-docs:readme:start -->\n"
+      "start_line": 119,
+      "end_line": 119,
+      "raw": "The installed CMake package exposes iiSDKCore Contracts as a public dependency.\n",
+      "id": "b000050"
+    },
+    {
+      "id": "b000051",
+      "kind": "blank",
+      "start_line": 120,
+      "end_line": 120,
+      "raw": "\n"
     },
     {
       "id": "b000052",
       "kind": "heading",
-      "start_line": 127,
-      "end_line": 127,
-      "raw": "## Documentation entry points\n",
+      "start_line": 121,
+      "end_line": 121,
+      "raw": "## Source header layout\n",
       "level": 2,
-      "title": "Documentation entry points"
+      "title": "Source header layout"
     },
     {
       "id": "b000053",
+      "kind": "blank",
+      "start_line": 122,
+      "end_line": 122,
+      "raw": "\n"
+    },
+    {
+      "id": "b000054",
+      "kind": "paragraph",
+      "start_line": 123,
+      "end_line": 127,
+      "raw": "Public headers and implementations live together under `src/`, grouped by chronology, events, storage, presentation, integrations and security. See [source layout](docs/SourceLayout.md).\nThere is no separate authored `include/` tree. The module provides the\n`<iiCalendarIntegration>` entry. Installation places only public\nheaders in the package include directory. Generated export headers belong to\n`build/`, not to the authored source tree.\n"
+    },
+    {
+      "id": "b000055",
       "kind": "blank",
       "start_line": 128,
       "end_line": 128,
       "raw": "\n"
     },
     {
-      "id": "b000054",
+      "id": "b000056",
       "kind": "paragraph",
       "start_line": 129,
+      "end_line": 131,
+      "raw": "Validate this layout from the SDK workspace with\n`python3 -B tests/test_source_header_layout.py`. Reconfigure, build, run CTest,\nand verify a staged installed consumer after changing source/header paths.\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "blank",
+      "start_line": 132,
+      "end_line": 132,
+      "raw": "\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "paragraph",
+      "start_line": 133,
       "end_line": 133,
-      "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n<!-- workspace-docs:readme:end -->\n"
+      "raw": "<!-- workspace-docs:readme:start -->\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "heading",
+      "start_line": 134,
+      "end_line": 134,
+      "raw": "## Documentation entry points\n",
+      "level": 2,
+      "title": "Documentation entry points"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 135,
+      "end_line": 135,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 136,
+      "end_line": 139,
+      "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Human overview: this English `README.md`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Agent instructions: [AGENT.md](AGENT.md).",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Human documentation: [documentation index](docs/README.md).",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Structured agent documentation: [agent index](docs/agent-index.json).",
+          "checked": null
+        }
+      ],
+      "id": "b000061"
+    },
+    {
+      "kind": "html",
+      "start_line": 140,
+      "end_line": 140,
+      "raw": "<!-- workspace-docs:readme:end -->\n",
+      "id": "b000062"
+    },
+    {
+      "id": "b000063",
+      "kind": "blank",
+      "start_line": 141,
+      "end_line": 141,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "---\n",
+      "id": "b000064"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 00:08 KST · 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화\n",
+      "id": "b000065"
+    },
+    {
+      "id": "b000066",
+      "kind": "blank",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 145,
+      "end_line": 145,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000067"
+    },
+    {
+      "id": "b000068",
+      "kind": "blank",
+      "start_line": 146,
+      "end_line": 146,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 147,
+      "end_line": 147,
+      "raw": "- 변경: Codex | 2026-12-10T00:08:33+09:00 | 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T00:08:33+09:00 | 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000069"
     }
   ],
   "outline": [
@@ -441,7 +563,7 @@
       "start_line": 1
     },
     {
-      "block_id": "b000029",
+      "block_id": "b000032",
       "parent_id": "b000001",
       "level": 2,
       "title": "Accounts and external calendars",
@@ -449,7 +571,7 @@
       "start_line": 72
     },
     {
-      "block_id": "b000039",
+      "block_id": "b000042",
       "parent_id": "b000001",
       "level": 2,
       "title": "License",
@@ -457,49 +579,99 @@
       "start_line": 106
     },
     {
-      "block_id": "b000045",
+      "block_id": "b000052",
       "parent_id": "b000001",
       "level": 2,
       "title": "Source header layout",
       "anchor": "source-header-layout",
-      "start_line": 114
+      "start_line": 121
     },
     {
-      "block_id": "b000052",
+      "block_id": "b000059",
       "parent_id": "b000001",
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 127
+      "start_line": 134
+    },
+    {
+      "block_id": "b000067",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 145
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000019",
+        "block_id": "b000014",
+        "line": 22,
+        "text": "treated as the connected account's response. Microsoft calendars must explicitly",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000018",
+        "line": 35,
+        "text": "explicit series confirmation. Google Tasks exposes only a scheduled date; it",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000018",
+        "line": 38,
+        "text": "Microsoft tasks with non-plain-text notes are read-only to preserve their contents.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000022",
         "line": 50,
         "text": "If ICU already exists, specify `-DICU_ROOT=/path/to/icu` without bootstrap. The required dependencies are SQLite 3.37+, ICU 69+, and a C++23 compiler. Bootstrap validates the official ICU 78.3 archive, retains sources and libraries in `resources/dependencies/`, and removes its temporary build after completion. Network download is performed only during explicit bootstrap execution. The example target is opt-in with `-DIICALENDARINTEGRATION_BUILD_EXAMPLES=ON`. `install.sh` uses `build/` and the normal user SDK prefix; set `IICALENDARINTEGRATION_VALIDATE_INTEGRATION=1` to run the installed-consumer and Apple authorization tests. See [BuildLayout.md](docs/BuildLayout.md).",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000027",
+        "block_id": "b000026",
+        "line": 57,
+        "text": "Installation consumers require SQLite and ICU development package or `ICU_ROOT`. The top-level SDK installer is auto-discovered via CMakeLists.txt. To update the actual user installation on the host, use the SDK installer's `--only iiCalendarIntegration` and the desired prefix.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000030",
         "line": 63,
         "text": "must give the store exclusive use of that connection for its lifetime. This",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000027",
+        "block_id": "b000030",
         "line": 69,
         "text": "removed: applications must migrate to the consumer adapter or supply their own",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000034",
+        "line": 87,
+        "text": "The native library remains Qt-free. A header-only adapter reads verified",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000054",
+        "line": 125,
+        "text": "`<iiCalendarIntegration>` entry. Installation places only public",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [
       {
-        "block_id": "b000017",
+        "block_id": "b000020",
         "language": "sh",
         "code": "python3 -B scripts/bootstrap_icu.py\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel 6\nctest --test-dir build --output-on-failure \\\n  -E '^iiCalendarIntegration\\.(installed_consumer|external_apple)$'\ncmake --install build --prefix \"$HOME/.local/SDK/iiCalendarIntegration\"\n"
       }
@@ -513,95 +685,109 @@
         "line": 3
       },
       {
-        "block_id": "b000019",
+        "block_id": "b000022",
         "label": "BuildLayout.md",
         "target": "docs/BuildLayout.md",
         "kind": "relative",
         "line": 50
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000028",
         "label": "design documentation",
         "target": "docs/Design.md",
         "kind": "relative",
         "line": 59
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000028",
         "label": "verification documentation",
         "target": "docs/Validation.md",
         "kind": "relative",
         "line": 59
       },
       {
-        "block_id": "b000027",
+        "block_id": "b000030",
         "label": "file-provider consumer",
         "target": "examples/file-provider",
         "kind": "relative",
         "line": 66
       },
       {
-        "block_id": "b000056",
+        "block_id": "b000034",
         "label": "Accounts",
         "target": "docs/Accounts.md",
         "kind": "relative",
         "line": 89
       },
       {
-        "block_id": "b000035",
+        "block_id": "b000038",
         "label": "External calendars",
         "target": "docs/ExternalCalendars.md",
         "kind": "relative",
         "line": 102
       },
       {
-        "block_id": "b000037",
+        "block_id": "b000040",
         "label": "Accounts.md",
         "target": "docs/Accounts.md#python-account-api-contract",
         "kind": "relative",
         "line": 104
       },
       {
-        "block_id": "b000043",
-        "label": "Apache License 2.0",
+        "block_id": "b000046",
+        "label": "Apache License, Version 2.0",
         "target": "LICENSE",
         "kind": "relative",
         "line": 111
       },
       {
-        "block_id": "b000047",
+        "block_id": "b000046",
+        "label": "NOTICE",
+        "target": "NOTICE",
+        "kind": "relative",
+        "line": 113
+      },
+      {
+        "block_id": "b000046",
+        "label": "docs/License.md",
+        "target": "docs/License.md",
+        "kind": "relative",
+        "line": 114
+      },
+      {
+        "block_id": "b000054",
         "label": "source layout",
         "target": "docs/SourceLayout.md",
         "kind": "relative",
-        "line": 116
+        "line": 123
       },
       {
-        "block_id": "b000054",
+        "block_id": "b000061",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 130
+        "line": 137
       },
       {
-        "block_id": "b000054",
+        "block_id": "b000061",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 131
+        "line": 138
       },
       {
-        "block_id": "b000054",
+        "block_id": "b000061",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 132
+        "line": 139
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
-    "version": "1.0.0-incremental-lossless",
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

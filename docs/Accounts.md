@@ -147,10 +147,10 @@ disabled connections stay disabled when reattached.
 변경해도 소유자와 연결 ID를 계산하는 형식은 같다.
 
 An internal SHA-256 implementation preserves the credential fingerprint used
-to avoid repeating a profile lookup for an unchanged token. Its iisacc MIT
-counterpart license is installed with the package, and standard vectors are
-checked by `iiCalendarIntegration.sha256`. Neither the bearer token nor the fingerprint is
-written to the connection document.
+to avoid repeating a profile lookup for an unchanged token. Its iisacc
+Apache-2.0 counterpart license is installed with the package, and standard
+vectors are checked by `iiCalendarIntegration.sha256`. Neither the bearer token nor the
+fingerprint is written to the connection document.
 
 The former `saveConnections(nativePath)` and `loadConnections(nativePath)` members
 were removed. The separately configured `examples/file-provider` consumer uses
@@ -351,3 +351,12 @@ to the caller; reconnecting or retrying is a host decision.
 인증 UI가 아니며, 호출자가 완료·불확실한 응답과
 실패 뒤 재조정 및 충돌 해결을 관리한다. 기준점 저장 실패나 응답 손실은 자동 재시도하지
 않는다. 실제 계정의 저장 한도와 GraphQL 계약은 서비스의 계정 프로필 문서를 따른다.
+
+이 모듈의 설치 CMake 패키지는 공통 기반인 iiSDKCore 0.20의 `Contracts` 구성 요소를 공개 의존성으로 제공한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 00:08 KST · 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T00:08:33+09:00 | 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화.

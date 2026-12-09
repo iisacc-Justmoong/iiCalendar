@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(iiCalendarIntegration VERSION 0.3.0 LANGUAGES CXX)
+set(iiCalendarIntegration_SPDX_LICENSE "Apache-2.0")
 include(./cmake/ModuleImports.cmake)
 option(BUILD_SHARED_LIBS "Build iiCalendarIntegration shared libraries" ON)
 include(cmake/InstallPrefix.cmake)
@@ -16,6 +17,7 @@ endif()
 if(NOT ICU_ROOT AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/resources/dependencies/icu/install")
     set(ICU_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/resources/dependencies/icu/install")
 endif()
+find_package(iiSDKCore 0.20 CONFIG REQUIRED COMPONENTS Contracts)
 find_package(ICU 69 REQUIRED COMPONENTS i18n uc data)
 set(CMAKE_FIND_FRAMEWORK LAST)
 find_package(SQLite3 3.37 REQUIRED)
@@ -67,7 +69,7 @@ target_compile_features(iiCalendarIntegration PUBLIC cxx_std_23)
 target_include_directories(iiCalendarIntegration PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
-target_link_libraries(iiCalendarIntegration PRIVATE ICU::i18n ICU::uc ICU::data SQLite3::SQLite3 Threads::Threads)
+target_link_libraries(iiCalendarIntegration PUBLIC iiSDKCore::Contracts PRIVATE ICU::i18n ICU::uc ICU::data SQLite3::SQLite3 Threads::Threads)
 target_include_directories(iiCalendarIntegration SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty)
 if(IICALENDARINTEGRATION_WITH_CURL)
     find_package(CURL 7.85 REQUIRED)
@@ -168,6 +170,14 @@ if(BUILD_TESTING)
             "-DBUILD_ROOT=${CMAKE_CURRENT_BINARY_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/production_defaults.cmake")
     endif()
+    add_test(NAME iiCalendarIntegration.license COMMAND ${CMAKE_COMMAND}
+        "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DBUILD_ROOT=${CMAKE_CURRENT_BINARY_DIR}"
+        "-DPACKAGE_CONFIG=${CMAKE_CURRENT_BINARY_DIR}/iiCalendarIntegrationConfig.cmake"
+        "-DINSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR}"
+        "-DINSTALL_DATADIR=${CMAKE_INSTALL_DATADIR}"
+        "-DCONFIG_TYPE=$<CONFIG>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/license.cmake")
     add_test(NAME iiCalendarIntegration.source_layout COMMAND ${CMAKE_COMMAND}
         "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/source_layout.cmake")
     add_test(NAME iiCalendarIntegration.account_sdk_boundary COMMAND ${CMAKE_COMMAND}
@@ -259,10 +269,11 @@ install(TARGETS iiCalendarIntegration EXPORT iiCalendarIntegrationTargets ARCHIV
     FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES ${_calendar_public_headers}
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiCalendarIntegration)
-install(FILES README.md DESTINATION ${CMAKE_INSTALL_DATADIR}/iiCalendarIntegration)
+install(FILES README.md LICENSE NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiCalendarIntegration)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiCalendarIntegration/docs)
 install(FILES ThirdParty/nlohmann/LICENSE.MIT DESTINATION ${CMAKE_INSTALL_DATADIR}/iiCalendarIntegration/licenses/nlohmann-json)
-install(FILES ThirdParty/licenses/iisacc-counterpart/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiCalendarIntegration/licenses/iisacc-counterpart)
+install(FILES ThirdParty/licenses/iisacc-counterpart/LICENSE ThirdParty/licenses/iisacc-counterpart/NOTICE
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/iiCalendarIntegration/licenses/iisacc-counterpart)
 install(EXPORT iiCalendarIntegrationTargets NAMESPACE iiCalendarIntegration:: DESTINATION ${package_dir})
 configure_package_config_file(cmake/iiCalendarIntegrationConfig.cmake.in
     "${CMAKE_CURRENT_BINARY_DIR}/iiCalendarIntegrationConfig.cmake" INSTALL_DESTINATION ${package_dir})

@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/WindowsBuildAndRun.md",
-    "sha256": "2e53c7f75f10c1c4b44b609a4c5b11bee75dab0276872f83736410683d60304d",
-    "bytes": 6982,
-    "line_count": 114,
+    "sha256": "0e7e4a93629f394303f5fde7dc124210fc3ca15bb26567d59f138a9121530fd5",
+    "bytes": 7090,
+    "line_count": 121,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -23,136 +23,135 @@
   },
   "blocks": [
     {
-      "id": "b000001",
       "kind": "heading",
       "start_line": 1,
       "end_line": 1,
-      "raw": "# iiCalendarIntegration: Windows 빌드 및 실행\r\n",
+      "raw": "# iiCalendarIntegration: Windows 빌드 및 실행\n",
       "level": 1,
-      "title": "iiCalendarIntegration: Windows 빌드 및 실행"
+      "title": "iiCalendarIntegration: Windows 빌드 및 실행",
+      "id": "b000001"
     },
     {
-      "id": "b000002",
       "kind": "blank",
       "start_line": 2,
       "end_line": 2,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000002"
     },
     {
-      "id": "b000003",
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 3,
-      "raw": "시간대, 국제 달력, 일정 및 외부 캘린더 전송을 제공하는 Qt 비의존 C++23 SDK이다.\r\n"
+      "raw": "시간대, 국제 달력, 일정 및 외부 캘린더 전송을 제공하는 Qt 비의존 C++23 SDK이다.\n",
+      "id": "b000003"
     },
     {
-      "id": "b000004",
       "kind": "blank",
       "start_line": 4,
       "end_line": 4,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000004"
     },
     {
-      "id": "b000005",
       "kind": "paragraph",
       "start_line": 5,
       "end_line": 5,
-      "raw": "검증 기록 갱신: `2026-10-20T02:45:37+09:00`. 변경 전 소스 기준 commit: `f3e0d8b440b6d617650ea81b89ec975117b899f2`. 아래 결과는 이번 변경을 포함한 작업 트리의 검증이다.\r\n"
+      "raw": "검증 기록 갱신: `2026-10-20T02:45:37+09:00`. 변경 전 소스 기준 commit: `f3e0d8b440b6d617650ea81b89ec975117b899f2`. 아래 결과는 이번 변경을 포함한 작업 트리의 검증이다.\n",
+      "id": "b000005"
     },
     {
-      "id": "b000006",
       "kind": "blank",
       "start_line": 6,
       "end_line": 6,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000006"
     },
     {
-      "id": "b000007",
       "kind": "heading",
       "start_line": 7,
       "end_line": 7,
-      "raw": "## 현재 검증 상태\r\n",
+      "raw": "## 현재 검증 상태\n",
       "level": 2,
-      "title": "현재 검증 상태"
+      "title": "현재 검증 상태",
+      "id": "b000007"
     },
     {
-      "id": "b000008",
       "kind": "blank",
       "start_line": 8,
       "end_line": 8,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000008"
     },
     {
-      "id": "b000009",
       "kind": "paragraph",
       "start_line": 9,
       "end_line": 9,
-      "raw": "Release 빌드·실행 검사·설치를 완료하였다. 등록 검사 14개 중 14개 통과, 0개 실패, 0개 skip이다.\r\n"
+      "raw": "Release 빌드·실행 검사·설치를 완료하였다. 등록 검사 14개 중 14개 통과, 0개 실패, 0개 skip이다.\n",
+      "id": "b000009"
     },
     {
-      "id": "b000010",
       "kind": "blank",
       "start_line": 10,
       "end_line": 10,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000010"
     },
     {
-      "id": "b000011",
       "kind": "heading",
       "start_line": 11,
       "end_line": 11,
-      "raw": "## 이 프로젝트의 의존성과 실행 범위\r\n",
+      "raw": "## 이 프로젝트의 의존성과 실행 범위\n",
       "level": 2,
-      "title": "이 프로젝트의 의존성과 실행 범위"
+      "title": "이 프로젝트의 의존성과 실행 범위",
+      "id": "b000011"
     },
     {
-      "id": "b000012",
       "kind": "blank",
       "start_line": 12,
       "end_line": 12,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000012"
     },
     {
-      "id": "b000013",
       "kind": "paragraph",
       "start_line": 13,
       "end_line": 13,
-      "raw": "파일 조합 소비자를 검증할 때는 iiFileProvider의 Windows 지침을 따른다. iiCalendarIntegration 본체를 빌드할 때 다른 SDK는 필요하지 않다.\r\n"
+      "raw": "파일 조합 소비자를 검증할 때는 iiFileProvider의 Windows 지침을 따른다. iiCalendarIntegration 본체와 설치 패키지는 iiSDKCore 0.20의 `Contracts` 구성 요소가 필요하다.\n",
+      "id": "b000013"
     },
     {
-      "id": "b000014",
       "kind": "blank",
       "start_line": 14,
       "end_line": 14,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000014"
     },
     {
-      "id": "b000015",
       "kind": "list",
       "start_line": 15,
       "end_line": 15,
-      "raw": "- [iiFileProvider](../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md)\r\n",
+      "raw": "- [iiFileProvider](../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md)\n",
       "items": [
         {
           "marker": "-",
           "text": "[iiFileProvider](../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md)",
           "checked": null
         }
-      ]
+      ],
+      "id": "b000015"
     },
     {
-      "id": "b000016",
       "kind": "blank",
       "start_line": 16,
       "end_line": 16,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000016"
     },
     {
-      "id": "b000017",
       "kind": "list",
       "start_line": 17,
       "end_line": 18,
-      "raw": "- iiCalendarIntegration 본체에는 ICU i18n/uc/data, SQLite 3.37 이상 및 CURL 7.85 이상이 필요하다. 파일 조합 소비자에는 iiFileProvider Native가 별도로 필요하다.\r\n- 현재 vcpkg x64-windows 설치를 사용한다. OAuth 계정과 외부 서비스 실연동은 fixture 실행과 구분한다.\r\n",
+      "raw": "- iiCalendarIntegration 본체에는 ICU i18n/uc/data, SQLite 3.37 이상 및 CURL 7.85 이상이 필요하다. 파일 조합 소비자에는 iiFileProvider Native가 별도로 필요하다.\n- 현재 vcpkg x64-windows 설치를 사용한다. OAuth 계정과 외부 서비스 실연동은 fixture 실행과 구분한다.\n",
       "items": [
         {
           "marker": "-",
@@ -164,35 +163,35 @@
           "text": "현재 vcpkg x64-windows 설치를 사용한다. OAuth 계정과 외부 서비스 실연동은 fixture 실행과 구분한다.",
           "checked": null
         }
-      ]
+      ],
+      "id": "b000017"
     },
     {
-      "id": "b000018",
       "kind": "blank",
       "start_line": 19,
       "end_line": 19,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000018"
     },
     {
-      "id": "b000019",
       "kind": "paragraph",
       "start_line": 20,
       "end_line": 20,
-      "raw": "프로젝트별 Windows 조건은 다음과 같다.\r\n"
+      "raw": "프로젝트별 Windows 조건은 다음과 같다.\n",
+      "id": "b000019"
     },
     {
-      "id": "b000020",
       "kind": "blank",
       "start_line": 21,
       "end_line": 21,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000020"
     },
     {
-      "id": "b000021",
       "kind": "list",
       "start_line": 22,
       "end_line": 23,
-      "raw": "- iisacc 계정 브리지는 `examples/iisacc-bridge`에서 별도 소비자로 구성한다. 기존 `IICALENDARINTEGRATION_TEST_IISACC_BRIDGE=ON` 캐시는 이전 안내와 함께 실패하며 `OFF`로 정리한다.\r\n- 설치 소비자는 SDK와 같은 Release 구성을 사용해야 MSVC iterator 및 런타임 ABI가 일치한다.\r\n",
+      "raw": "- iisacc 계정 브리지는 `examples/iisacc-bridge`에서 별도 소비자로 구성한다. 기존 `IICALENDARINTEGRATION_TEST_IISACC_BRIDGE=ON` 캐시는 이전 안내와 함께 실패하며 `OFF`로 정리한다.\n- 설치 소비자는 SDK와 같은 Release 구성을 사용해야 MSVC iterator 및 런타임 ABI가 일치한다.\n",
       "items": [
         {
           "marker": "-",
@@ -204,295 +203,295 @@
           "text": "설치 소비자는 SDK와 같은 Release 구성을 사용해야 MSVC iterator 및 런타임 ABI가 일치한다.",
           "checked": null
         }
-      ]
+      ],
+      "id": "b000021"
     },
     {
-      "id": "b000022",
       "kind": "blank",
       "start_line": 24,
       "end_line": 24,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000022"
     },
     {
-      "id": "b000023",
       "kind": "heading",
       "start_line": 25,
       "end_line": 25,
-      "raw": "## 환경 준비\r\n",
+      "raw": "## 환경 준비\n",
       "level": 2,
-      "title": "환경 준비"
+      "title": "환경 준비",
+      "id": "b000023"
     },
     {
-      "id": "b000024",
       "kind": "blank",
       "start_line": 26,
       "end_line": 26,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000024"
     },
     {
-      "id": "b000025",
       "kind": "paragraph",
       "start_line": 27,
       "end_line": 27,
-      "raw": "PowerShell에서 이 프로젝트 루트로 이동한 뒤 순서대로 실행한다. workspace 배치는 `Workspace/SDK/<이름>`을 전제로 한다.\r\n"
+      "raw": "PowerShell에서 이 프로젝트 루트로 이동한 뒤 순서대로 실행한다. workspace 배치는 `Workspace/SDK/<이름>`을 전제로 한다.\n",
+      "id": "b000025"
     },
     {
-      "id": "b000026",
       "kind": "blank",
       "start_line": 28,
       "end_line": 28,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000026"
     },
     {
-      "id": "b000027",
       "kind": "paragraph",
       "start_line": 29,
       "end_line": 29,
-      "raw": "검증 도구는 MSVC 19.51 x64, Windows SDK 10.0.28000, CMake 4.4.4, Ninja 1.13.2이다. 개발 shell은 빌드 재현을 위해 Python 3.14.8을 선택하며 시스템 기본 Python 3.15.0과 구분한다.\r\n"
+      "raw": "검증 도구는 MSVC 19.51 x64, Windows SDK 10.0.28000, CMake 4.4.4, Ninja 1.13.2이다. 개발 shell은 빌드 재현을 위해 Python 3.14.8을 선택하며 시스템 기본 Python 3.15.0과 구분한다.\n",
+      "id": "b000027"
     },
     {
-      "id": "b000028",
       "kind": "blank",
       "start_line": 30,
       "end_line": 30,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000028"
     },
     {
-      "id": "b000029",
       "kind": "fenced_code",
       "start_line": 31,
       "end_line": 42,
-      "raw": "```powershell\r\n$ErrorActionPreference = 'Stop'\r\n$project = (Get-Location).Path\r\n$workspace = (Resolve-Path -LiteralPath '../..').Path\r\n. (Join-Path $workspace 'SDK/Windows/Enter-DevEnvironment.ps1')\r\nSet-Location -LiteralPath $project\r\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\r\n$compiler = (Get-Command cl.exe -ErrorAction Stop).Source.Replace('\\', '/')\r\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\r\n$msvcInclude = (Join-Path $workspace 'SDK/Windows/WindowsMsvcPrefix.cmake').Replace('\\', '/')\r\n$prefix = (Join-Path $env:USERPROFILE '.local/SDK/iiCalendarIntegration').Replace('\\', '/')\r\n```\r\n",
+      "raw": "```powershell\n$ErrorActionPreference = 'Stop'\n$project = (Get-Location).Path\n$workspace = (Resolve-Path -LiteralPath '../..').Path\n. (Join-Path $workspace 'SDK/Windows/Enter-DevEnvironment.ps1')\nSet-Location -LiteralPath $project\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\n$compiler = (Get-Command cl.exe -ErrorAction Stop).Source.Replace('\\', '/')\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\n$msvcInclude = (Join-Path $workspace 'SDK/Windows/WindowsMsvcPrefix.cmake').Replace('\\', '/')\n$prefix = (Join-Path $env:USERPROFILE '.local/SDK/iiCalendarIntegration').Replace('\\', '/')\n```\n",
       "language": "powershell",
-      "code": "$ErrorActionPreference = 'Stop'\r\n$project = (Get-Location).Path\r\n$workspace = (Resolve-Path -LiteralPath '../..').Path\r\n. (Join-Path $workspace 'SDK/Windows/Enter-DevEnvironment.ps1')\r\nSet-Location -LiteralPath $project\r\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\r\n$compiler = (Get-Command cl.exe -ErrorAction Stop).Source.Replace('\\', '/')\r\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\r\n$msvcInclude = (Join-Path $workspace 'SDK/Windows/WindowsMsvcPrefix.cmake').Replace('\\', '/')\r\n$prefix = (Join-Path $env:USERPROFILE '.local/SDK/iiCalendarIntegration').Replace('\\', '/')\r\n",
-      "closed": true
+      "code": "$ErrorActionPreference = 'Stop'\n$project = (Get-Location).Path\n$workspace = (Resolve-Path -LiteralPath '../..').Path\n. (Join-Path $workspace 'SDK/Windows/Enter-DevEnvironment.ps1')\nSet-Location -LiteralPath $project\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\n$compiler = (Get-Command cl.exe -ErrorAction Stop).Source.Replace('\\', '/')\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\n$msvcInclude = (Join-Path $workspace 'SDK/Windows/WindowsMsvcPrefix.cmake').Replace('\\', '/')\n$prefix = (Join-Path $env:USERPROFILE '.local/SDK/iiCalendarIntegration').Replace('\\', '/')\n",
+      "closed": true,
+      "id": "b000029"
     },
     {
-      "id": "b000030",
       "kind": "blank",
       "start_line": 43,
       "end_line": 43,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000030"
     },
     {
-      "id": "b000031",
       "kind": "paragraph",
       "start_line": 44,
       "end_line": 44,
-      "raw": "`Enter-DevEnvironment.ps1`은 Qt MSVC kit, vcpkg, 설치된 SDK의 검색 경로와 UTF-8 설정을 준비한다. `CMAKE_PREFIX_PATH`의 디렉터리 존재만으로 의존성 검증을 대신하지 않는다. 선행 SDK의 실행 검사와 설치를 먼저 완료해야 한다.\r\n"
+      "raw": "`Enter-DevEnvironment.ps1`은 Qt MSVC kit, vcpkg, 설치된 SDK의 검색 경로와 UTF-8 설정을 준비한다. `CMAKE_PREFIX_PATH`의 디렉터리 존재만으로 의존성 검증을 대신하지 않는다. 선행 SDK의 실행 검사와 설치를 먼저 완료해야 한다.\n",
+      "id": "b000031"
     },
     {
-      "id": "b000032",
       "kind": "blank",
       "start_line": 45,
       "end_line": 45,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000032"
     },
     {
-      "id": "b000033",
       "kind": "heading",
       "start_line": 46,
       "end_line": 46,
-      "raw": "## 구성과 빌드\r\n",
+      "raw": "## 구성과 빌드\n",
       "level": 2,
-      "title": "구성과 빌드"
+      "title": "구성과 빌드",
+      "id": "b000033"
     },
     {
-      "id": "b000034",
       "kind": "blank",
       "start_line": 47,
       "end_line": 47,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000034"
     },
     {
-      "id": "b000035",
       "kind": "fenced_code",
       "start_line": 48,
       "end_line": 76,
-      "raw": "```powershell\r\n$configure = @(\r\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\r\n    '-DCMAKE_BUILD_TYPE=Release'\r\n    \"-DCMAKE_C_COMPILER=$compiler\"\r\n    \"-DCMAKE_CXX_COMPILER=$compiler\"\r\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\r\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\r\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\r\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\r\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\r\n    \"-DPython3_EXECUTABLE=$python\"\r\n    \"-DPython_EXECUTABLE=$python\"\r\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\r\n    '-DBUILD_TESTING=ON'\r\n    '-DIICALENDARINTEGRATION_WITH_CURL=ON'\r\n    '-DIICALENDARINTEGRATION_TEST_IISACC_BRIDGE=OFF'\r\n)\r\n& cmake @configure\r\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\r\n$cache = Get-Content -LiteralPath 'build/CMakeCache.txt' -Raw\r\nif ($cache -notmatch '(?m)^CMAKE_BUILD_TYPE:STRING=Release\\r?$') {\r\n    throw 'Release 구성이 유실되었음. 같은 구성 인수에 --fresh를 추가하여 다시 구성할 것'\r\n}\r\n& $python (Join-Path $workspace 'SDK/Windows/Configure-WindowsNinja.py') (Join-Path $project 'build')\r\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\r\ncmake --build build --config Release --parallel 4\r\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\r\n```\r\n",
+      "raw": "```powershell\n$configure = @(\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\n    '-DCMAKE_BUILD_TYPE=Release'\n    \"-DCMAKE_C_COMPILER=$compiler\"\n    \"-DCMAKE_CXX_COMPILER=$compiler\"\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\n    \"-DPython3_EXECUTABLE=$python\"\n    \"-DPython_EXECUTABLE=$python\"\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\n    '-DBUILD_TESTING=ON'\n    '-DIICALENDARINTEGRATION_WITH_CURL=ON'\n    '-DIICALENDARINTEGRATION_TEST_IISACC_BRIDGE=OFF'\n)\n& cmake @configure\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\n$cache = Get-Content -LiteralPath 'build/CMakeCache.txt' -Raw\nif ($cache -notmatch '(?m)^CMAKE_BUILD_TYPE:STRING=Release\\r?$') {\n    throw 'Release 구성이 유실되었음. 같은 구성 인수에 --fresh를 추가하여 다시 구성할 것'\n}\n& $python (Join-Path $workspace 'SDK/Windows/Configure-WindowsNinja.py') (Join-Path $project 'build')\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\ncmake --build build --config Release --parallel 4\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\n```\n",
       "language": "powershell",
-      "code": "$configure = @(\r\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\r\n    '-DCMAKE_BUILD_TYPE=Release'\r\n    \"-DCMAKE_C_COMPILER=$compiler\"\r\n    \"-DCMAKE_CXX_COMPILER=$compiler\"\r\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\r\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\r\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\r\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\r\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\r\n    \"-DPython3_EXECUTABLE=$python\"\r\n    \"-DPython_EXECUTABLE=$python\"\r\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\r\n    '-DBUILD_TESTING=ON'\r\n    '-DIICALENDARINTEGRATION_WITH_CURL=ON'\r\n    '-DIICALENDARINTEGRATION_TEST_IISACC_BRIDGE=OFF'\r\n)\r\n& cmake @configure\r\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\r\n$cache = Get-Content -LiteralPath 'build/CMakeCache.txt' -Raw\r\nif ($cache -notmatch '(?m)^CMAKE_BUILD_TYPE:STRING=Release\\r?$') {\r\n    throw 'Release 구성이 유실되었음. 같은 구성 인수에 --fresh를 추가하여 다시 구성할 것'\r\n}\r\n& $python (Join-Path $workspace 'SDK/Windows/Configure-WindowsNinja.py') (Join-Path $project 'build')\r\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\r\ncmake --build build --config Release --parallel 4\r\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\r\n",
-      "closed": true
+      "code": "$configure = @(\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\n    '-DCMAKE_BUILD_TYPE=Release'\n    \"-DCMAKE_C_COMPILER=$compiler\"\n    \"-DCMAKE_CXX_COMPILER=$compiler\"\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\n    \"-DPython3_EXECUTABLE=$python\"\n    \"-DPython_EXECUTABLE=$python\"\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\n    '-DBUILD_TESTING=ON'\n    '-DIICALENDARINTEGRATION_WITH_CURL=ON'\n    '-DIICALENDARINTEGRATION_TEST_IISACC_BRIDGE=OFF'\n)\n& cmake @configure\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\n$cache = Get-Content -LiteralPath 'build/CMakeCache.txt' -Raw\nif ($cache -notmatch '(?m)^CMAKE_BUILD_TYPE:STRING=Release\\r?$') {\n    throw 'Release 구성이 유실되었음. 같은 구성 인수에 --fresh를 추가하여 다시 구성할 것'\n}\n& $python (Join-Path $workspace 'SDK/Windows/Configure-WindowsNinja.py') (Join-Path $project 'build')\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\ncmake --build build --config Release --parallel 4\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\n",
+      "closed": true,
+      "id": "b000035"
     },
     {
-      "id": "b000036",
       "kind": "blank",
       "start_line": 77,
       "end_line": 77,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000036"
     },
     {
-      "id": "b000037",
       "kind": "paragraph",
       "start_line": 78,
       "end_line": 78,
-      "raw": "모든 생성 파일은 이 프로젝트의 `build/` 아래에 둔다. 컴파일러는 위에서 확인한 절대 경로를 사용한다. 기존 캐시가 다른 compiler 또는 generator를 사용한다면 같은 구성 인수에 `--fresh`를 추가하여 다시 구성한다. MSVC 키트와 MinGW 또는 Debug/Release 라이브러리를 혼합하지 않는다.\r\n"
+      "raw": "모든 생성 파일은 이 프로젝트의 `build/` 아래에 둔다. 컴파일러는 위에서 확인한 절대 경로를 사용한다. 기존 캐시가 다른 compiler 또는 generator를 사용한다면 같은 구성 인수에 `--fresh`를 추가하여 다시 구성한다. MSVC 키트와 MinGW 또는 Debug/Release 라이브러리를 혼합하지 않는다.\n",
+      "id": "b000037"
     },
     {
-      "id": "b000038",
       "kind": "blank",
       "start_line": 79,
       "end_line": 79,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000038"
     },
     {
-      "id": "b000039",
       "kind": "paragraph",
       "start_line": 80,
       "end_line": 80,
-      "raw": "`WindowsMsvcPrefix.cmake`와 `Configure-WindowsNinja.py`는 MSVC include 출력 언어를 Ninja에 맞추고 UTF-8 실행 manifest를 적용한다. 빌드 병렬도는 4로 제한하며 실행 검사는 직렬로 수행한다.\r\n"
+      "raw": "`WindowsMsvcPrefix.cmake`와 `Configure-WindowsNinja.py`는 MSVC include 출력 언어를 Ninja에 맞추고 UTF-8 실행 manifest를 적용한다. 빌드 병렬도는 4로 제한하며 실행 검사는 직렬로 수행한다.\n",
+      "id": "b000039"
     },
     {
-      "id": "b000040",
       "kind": "blank",
       "start_line": 81,
       "end_line": 81,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000040"
     },
     {
-      "id": "b000041",
       "kind": "heading",
       "start_line": 82,
       "end_line": 82,
-      "raw": "## 실행과 확인\r\n",
+      "raw": "## 실행과 확인\n",
       "level": 2,
-      "title": "실행과 확인"
+      "title": "실행과 확인",
+      "id": "b000041"
     },
     {
-      "id": "b000042",
       "kind": "blank",
       "start_line": 83,
       "end_line": 83,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000042"
     },
     {
-      "id": "b000043",
       "kind": "paragraph",
       "start_line": 84,
       "end_line": 84,
-      "raw": "일정 모델, 시간대, Google/Microsoft 전송 fixture 및 설치 소비자를 검증한다.\r\n"
+      "raw": "일정 모델, 시간대, Google/Microsoft 전송 fixture 및 설치 소비자를 검증한다.\n",
+      "id": "b000043"
     },
     {
-      "id": "b000044",
       "kind": "blank",
       "start_line": 85,
       "end_line": 85,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000044"
     },
     {
-      "id": "b000045",
       "kind": "fenced_code",
       "start_line": 86,
       "end_line": 93,
-      "raw": "```powershell\r\n$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\r\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\r\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\r\n$env:QSG_RENDER_LOOP = 'basic'\r\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\r\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\r\n```\r\n",
+      "raw": "```powershell\n$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\n$env:QSG_RENDER_LOOP = 'basic'\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\n```\n",
       "language": "powershell",
-      "code": "$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\r\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\r\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\r\n$env:QSG_RENDER_LOOP = 'basic'\r\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\r\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\r\n",
-      "closed": true
+      "code": "$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\n$env:QSG_RENDER_LOOP = 'basic'\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\n",
+      "closed": true,
+      "id": "b000045"
     },
     {
-      "id": "b000046",
       "kind": "blank",
       "start_line": 94,
       "end_line": 94,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000046"
     },
     {
-      "id": "b000047",
       "kind": "paragraph",
       "start_line": 95,
       "end_line": 95,
-      "raw": "현재 빌드에 실제 등록된 실행 경로의 예는 `iiCalendarIntegration.accounts`, `iiCalendarIntegration.external_microsoft`, `iiCalendarIntegration.external_manager`이다. 전체 목록은 `ctest --test-dir build -N`으로 확인한다.\r\n"
+      "raw": "현재 빌드에 실제 등록된 실행 경로의 예는 `iiCalendarIntegration.accounts`, `iiCalendarIntegration.external_microsoft`, `iiCalendarIntegration.external_manager`이다. 전체 목록은 `ctest --test-dir build -N`으로 확인한다.\n",
+      "id": "b000047"
     },
     {
-      "id": "b000048",
       "kind": "blank",
       "start_line": 96,
       "end_line": 96,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000048"
     },
     {
-      "id": "b000049",
       "kind": "heading",
       "start_line": 97,
       "end_line": 97,
-      "raw": "## 설치와 배포 범위\r\n",
+      "raw": "## 설치와 배포 범위\n",
       "level": 2,
-      "title": "설치와 배포 범위"
+      "title": "설치와 배포 범위",
+      "id": "b000049"
     },
     {
-      "id": "b000050",
       "kind": "blank",
       "start_line": 98,
       "end_line": 98,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000050"
     },
     {
-      "id": "b000051",
       "kind": "paragraph",
       "start_line": 99,
       "end_line": 99,
-      "raw": "전체 테스트가 통과한 구성만 설치한다. skip된 선택 기능은 지원·실행 범위를 별도 기록한다.\r\n"
+      "raw": "전체 테스트가 통과한 구성만 설치한다. skip된 선택 기능은 지원·실행 범위를 별도 기록한다.\n",
+      "id": "b000051"
     },
     {
-      "id": "b000052",
       "kind": "blank",
       "start_line": 100,
       "end_line": 100,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000052"
     },
     {
-      "id": "b000053",
       "kind": "fenced_code",
       "start_line": 101,
       "end_line": 104,
-      "raw": "```powershell\r\ncmake --install build --config Release --prefix \"$prefix\"\r\nif ($LASTEXITCODE -ne 0) { throw '설치 실패' }\r\n```\r\n",
+      "raw": "```powershell\ncmake --install build --config Release --prefix \"$prefix\"\nif ($LASTEXITCODE -ne 0) { throw '설치 실패' }\n```\n",
       "language": "powershell",
-      "code": "cmake --install build --config Release --prefix \"$prefix\"\r\nif ($LASTEXITCODE -ne 0) { throw '설치 실패' }\r\n",
-      "closed": true
+      "code": "cmake --install build --config Release --prefix \"$prefix\"\nif ($LASTEXITCODE -ne 0) { throw '설치 실패' }\n",
+      "closed": true,
+      "id": "b000053"
     },
     {
-      "id": "b000054",
       "kind": "blank",
       "start_line": 105,
       "end_line": 105,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000054"
     },
     {
-      "id": "b000055",
       "kind": "paragraph",
       "start_line": 106,
       "end_line": 106,
-      "raw": "설치 파일은 `build/install_manifest.txt`와 실제 prefix의 파일을 대조한다. 소비자 실행 시 prefix의 `bin`과 필요한 vcpkg DLL을 검색할 수 있어야 한다.\r\n"
+      "raw": "설치 파일은 `build/install_manifest.txt`와 실제 prefix의 파일을 대조한다. 소비자 실행 시 prefix의 `bin`과 필요한 vcpkg DLL을 검색할 수 있어야 한다.\n",
+      "id": "b000055"
     },
     {
-      "id": "b000056",
       "kind": "blank",
       "start_line": 107,
       "end_line": 107,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000056"
     },
     {
-      "id": "b000057",
       "kind": "heading",
       "start_line": 108,
       "end_line": 108,
-      "raw": "## 검증 근거\r\n",
+      "raw": "## 검증 근거\n",
       "level": 2,
-      "title": "검증 근거"
+      "title": "검증 근거",
+      "id": "b000057"
     },
     {
-      "id": "b000058",
       "kind": "blank",
       "start_line": 109,
       "end_line": 109,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000058"
     },
     {
-      "id": "b000059",
       "kind": "list",
       "start_line": 110,
       "end_line": 112,
-      "raw": "- 빌드 정의: [CMakeLists.txt](../CMakeLists.txt)와 프로젝트 테스트 등록이다.\r\n- 이번 실행 결과: [Windows SDK 전체 검증 기록](https://github.com/iisacc-Justmoong/SDK/blob/main/Windows/Verification-20261020.md)이다.\r\n- 프로젝트별 실행 로그와 JUnit은 같은 검증 디렉터리에 보관한다. 로그의 종료 코드, 실패·skip 목록과 실제 실행 범위를 함께 확인한다.\r\n",
+      "raw": "- 빌드 정의: [CMakeLists.txt](../CMakeLists.txt)와 프로젝트 테스트 등록이다.\n- 이번 실행 결과: [Windows SDK 전체 검증 기록](https://github.com/iisacc-Justmoong/SDK/blob/main/Windows/Verification-20261020.md)이다.\n- 프로젝트별 실행 로그와 JUnit은 같은 검증 디렉터리에 보관한다. 로그의 종료 코드, 실패·skip 목록과 실제 실행 범위를 함께 확인한다.\n",
       "items": [
         {
           "marker": "-",
@@ -509,21 +508,80 @@
           "text": "프로젝트별 실행 로그와 JUnit은 같은 검증 디렉터리에 보관한다. 로그의 종료 코드, 실패·skip 목록과 실제 실행 범위를 함께 확인한다.",
           "checked": null
         }
-      ]
+      ],
+      "id": "b000059"
     },
     {
-      "id": "b000060",
       "kind": "blank",
       "start_line": 113,
       "end_line": 113,
-      "raw": "\r\n"
+      "raw": "\n",
+      "id": "b000060"
     },
     {
-      "id": "b000061",
       "kind": "paragraph",
       "start_line": 114,
       "end_line": 114,
-      "raw": "전체 SDK의 실행·설치와 커밋 조건은 [공통 Windows 검증 도구](https://github.com/iisacc-Justmoong/SDK/blob/main/Windows/README.md)에서 재현한다. 원본 JSON·JUnit·상세 로그는 로컬 `Workspace/build/maintenance/20261019-221920-sdk-recovery/final/`에 보관하며 Git에는 포함하지 않는다. 이 프로젝트의 성공은 제품·다른 플랫폼·별도 계정 및 물리 장치의 실연동을 대신하지 않는다.\r\n"
+      "raw": "전체 SDK의 실행·설치와 커밋 조건은 [공통 Windows 검증 도구](https://github.com/iisacc-Justmoong/SDK/blob/main/Windows/README.md)에서 재현한다. 원본 JSON·JUnit·상세 로그는 로컬 `Workspace/build/maintenance/20261019-221920-sdk-recovery/final/`에 보관하며 Git에는 포함하지 않는다. 이 프로젝트의 성공은 제품·다른 플랫폼·별도 계정 및 물리 장치의 실연동을 대신하지 않는다.\n",
+      "id": "b000061"
+    },
+    {
+      "kind": "blank",
+      "start_line": 115,
+      "end_line": 115,
+      "raw": "\n",
+      "id": "b000062"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 116,
+      "end_line": 116,
+      "raw": "---\n",
+      "id": "b000063"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 117,
+      "end_line": 117,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 00:13 KST · 공통 기반 의존성 반영\n",
+      "id": "b000064"
+    },
+    {
+      "kind": "blank",
+      "start_line": 118,
+      "end_line": 118,
+      "raw": "\n",
+      "id": "b000065"
+    },
+    {
+      "kind": "heading",
+      "start_line": 119,
+      "end_line": 119,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000066"
+    },
+    {
+      "kind": "blank",
+      "start_line": 120,
+      "end_line": 120,
+      "raw": "\n",
+      "id": "b000067"
+    },
+    {
+      "kind": "list",
+      "start_line": 121,
+      "end_line": 121,
+      "raw": "- 변경: Codex | 2026-12-10T00:13:41+09:00 | 공통 기반 의존성 반영.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T00:13:41+09:00 | 공통 기반 의존성 반영.",
+          "checked": null
+        }
+      ],
+      "id": "b000068"
     }
   ],
   "outline": [
@@ -590,10 +648,25 @@
       "title": "검증 근거",
       "anchor": "검증-근거",
       "start_line": 108
+    },
+    {
+      "block_id": "b000066",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 119
     }
   ],
   "indexes": {
     "directive_candidates": [
+      {
+        "block_id": "b000021",
+        "line": 23,
+        "text": "- 설치 소비자는 SDK와 같은 Release 구성을 사용해야 MSVC iterator 및 런타임 ABI가 일치한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
       {
         "block_id": "b000031",
         "line": 44,
@@ -609,6 +682,13 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000043",
+        "line": 84,
+        "text": "일정 모델, 시간대, Google/Microsoft 전송 fixture 및 설치 소비자를 검증한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000061",
         "line": 114,
         "text": "전체 SDK의 실행·설치와 커밋 조건은 [공통 Windows 검증 도구](https://github.com/iisacc-Justmoong/SDK/blob/main/Windows/README.md)에서 재현한다. 원본 JSON·JUnit·상세 로그는 로컬 `Workspace/build/maintenance/20261019-221920-sdk-recovery/final/`에 보관하며 Git에는 포함하지 않는다. 이 프로젝트의 성공은 제품·다른 플랫폼·별도 계정 및 물리 장치의 실연동을 대신하지 않는다.",
@@ -620,22 +700,22 @@
       {
         "block_id": "b000029",
         "language": "powershell",
-        "code": "$ErrorActionPreference = 'Stop'\r\n$project = (Get-Location).Path\r\n$workspace = (Resolve-Path -LiteralPath '../..').Path\r\n. (Join-Path $workspace 'SDK/Windows/Enter-DevEnvironment.ps1')\r\nSet-Location -LiteralPath $project\r\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\r\n$compiler = (Get-Command cl.exe -ErrorAction Stop).Source.Replace('\\', '/')\r\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\r\n$msvcInclude = (Join-Path $workspace 'SDK/Windows/WindowsMsvcPrefix.cmake').Replace('\\', '/')\r\n$prefix = (Join-Path $env:USERPROFILE '.local/SDK/iiCalendarIntegration').Replace('\\', '/')\r\n"
+        "code": "$ErrorActionPreference = 'Stop'\n$project = (Get-Location).Path\n$workspace = (Resolve-Path -LiteralPath '../..').Path\n. (Join-Path $workspace 'SDK/Windows/Enter-DevEnvironment.ps1')\nSet-Location -LiteralPath $project\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\n$compiler = (Get-Command cl.exe -ErrorAction Stop).Source.Replace('\\', '/')\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\n$msvcInclude = (Join-Path $workspace 'SDK/Windows/WindowsMsvcPrefix.cmake').Replace('\\', '/')\n$prefix = (Join-Path $env:USERPROFILE '.local/SDK/iiCalendarIntegration').Replace('\\', '/')\n"
       },
       {
         "block_id": "b000035",
         "language": "powershell",
-        "code": "$configure = @(\r\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\r\n    '-DCMAKE_BUILD_TYPE=Release'\r\n    \"-DCMAKE_C_COMPILER=$compiler\"\r\n    \"-DCMAKE_CXX_COMPILER=$compiler\"\r\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\r\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\r\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\r\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\r\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\r\n    \"-DPython3_EXECUTABLE=$python\"\r\n    \"-DPython_EXECUTABLE=$python\"\r\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\r\n    '-DBUILD_TESTING=ON'\r\n    '-DIICALENDARINTEGRATION_WITH_CURL=ON'\r\n    '-DIICALENDARINTEGRATION_TEST_IISACC_BRIDGE=OFF'\r\n)\r\n& cmake @configure\r\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\r\n$cache = Get-Content -LiteralPath 'build/CMakeCache.txt' -Raw\r\nif ($cache -notmatch '(?m)^CMAKE_BUILD_TYPE:STRING=Release\\r?$') {\r\n    throw 'Release 구성이 유실되었음. 같은 구성 인수에 --fresh를 추가하여 다시 구성할 것'\r\n}\r\n& $python (Join-Path $workspace 'SDK/Windows/Configure-WindowsNinja.py') (Join-Path $project 'build')\r\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\r\ncmake --build build --config Release --parallel 4\r\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\r\n"
+        "code": "$configure = @(\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\n    '-DCMAKE_BUILD_TYPE=Release'\n    \"-DCMAKE_C_COMPILER=$compiler\"\n    \"-DCMAKE_CXX_COMPILER=$compiler\"\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\n    \"-DPython3_EXECUTABLE=$python\"\n    \"-DPython_EXECUTABLE=$python\"\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\n    '-DBUILD_TESTING=ON'\n    '-DIICALENDARINTEGRATION_WITH_CURL=ON'\n    '-DIICALENDARINTEGRATION_TEST_IISACC_BRIDGE=OFF'\n)\n& cmake @configure\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\n$cache = Get-Content -LiteralPath 'build/CMakeCache.txt' -Raw\nif ($cache -notmatch '(?m)^CMAKE_BUILD_TYPE:STRING=Release\\r?$') {\n    throw 'Release 구성이 유실되었음. 같은 구성 인수에 --fresh를 추가하여 다시 구성할 것'\n}\n& $python (Join-Path $workspace 'SDK/Windows/Configure-WindowsNinja.py') (Join-Path $project 'build')\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\ncmake --build build --config Release --parallel 4\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\n"
       },
       {
         "block_id": "b000045",
         "language": "powershell",
-        "code": "$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\r\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\r\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\r\n$env:QSG_RENDER_LOOP = 'basic'\r\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\r\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\r\n"
+        "code": "$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\n$env:QSG_RENDER_LOOP = 'basic'\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\n"
       },
       {
         "block_id": "b000053",
         "language": "powershell",
-        "code": "cmake --install build --config Release --prefix \"$prefix\"\r\nif ($LASTEXITCODE -ne 0) { throw '설치 실패' }\r\n"
+        "code": "cmake --install build --config Release --prefix \"$prefix\"\nif ($LASTEXITCODE -ne 0) { throw '설치 실패' }\n"
       }
     ],
     "links": [
@@ -671,7 +751,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

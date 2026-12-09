@@ -10,7 +10,7 @@ Release 빌드·실행 검사·설치를 완료하였다. 등록 검사 14개 �
 
 ## 이 프로젝트의 의존성과 실행 범위
 
-파일 조합 소비자를 검증할 때는 iiFileProvider의 Windows 지침을 따른다. iiCalendarIntegration 본체를 빌드할 때 다른 SDK는 필요하지 않다.
+파일 조합 소비자를 검증할 때는 iiFileProvider의 Windows 지침을 따른다. iiCalendarIntegration 본체와 설치 패키지는 iiSDKCore 0.20의 `Contracts` 구성 요소가 필요하다.
 
 - [iiFileProvider](../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md)
 
@@ -112,3 +112,10 @@ if ($LASTEXITCODE -ne 0) { throw '설치 실패' }
 - 프로젝트별 실행 로그와 JUnit은 같은 검증 디렉터리에 보관한다. 로그의 종료 코드, 실패·skip 목록과 실제 실행 범위를 함께 확인한다.
 
 전체 SDK의 실행·설치와 커밋 조건은 [공통 Windows 검증 도구](https://github.com/iisacc-Justmoong/SDK/blob/main/Windows/README.md)에서 재현한다. 원본 JSON·JUnit·상세 로그는 로컬 `Workspace/build/maintenance/20261019-221920-sdk-recovery/final/`에 보관하며 Git에는 포함하지 않는다. 이 프로젝트의 성공은 제품·다른 플랫폼·별도 계정 및 물리 장치의 실연동을 대신하지 않는다.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 00:13 KST · 공통 기반 의존성 반영
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T00:13:41+09:00 | 공통 기반 의존성 반영.

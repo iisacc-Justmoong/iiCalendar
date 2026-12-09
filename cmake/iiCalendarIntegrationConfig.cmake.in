@@ -1,5 +1,7 @@
 @PACKAGE_INIT@
+set(iiCalendarIntegration_SPDX_LICENSE "Apache-2.0")
 include(CMakeFindDependencyMacro)
+find_dependency(iiSDKCore 0.20 CONFIG COMPONENTS Contracts)
 find_dependency(ICU 69 COMPONENTS i18n uc data)
 find_dependency(SQLite3 3.37)
 if(NOT TARGET SQLite3::SQLite3)
