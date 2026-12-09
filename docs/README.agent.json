@@ -3,21 +3,21 @@
   "schema_version": 1,
   "document_id": "urn:iisacc:document:e128bc56c7d538a91bda8ce16222c6cb9ae1e841d3d3f9236f47de6ce9988cd6",
   "project": {
-    "id": "urn:iisacc:project:SDK%2FiiCalendar",
-    "name": "iiCalendar",
-    "root": "SDK/iiCalendar",
+    "id": "urn:iisacc:project:SDK%2FiiCalendarIntegration",
+    "name": "iiCalendarIntegration",
+    "root": "SDK/iiCalendarIntegration",
     "kind": "sdk"
   },
   "source": {
     "path": "docs/README.md",
-    "sha256": "c980900326aa113ded08eb7929411523bb890555b7dc924bf7b1206348360774",
-    "bytes": 1498,
-    "line_count": 25,
+    "sha256": "ffcf44538d54e3ce3d66296431a7f395fbcae40e876b1f38d0535a0ba84c9ea7",
+    "bytes": 2113,
+    "line_count": 31,
     "encoding": "utf-8",
     "language": "en"
   },
   "document": {
-    "title": "iiCalendar Documentation",
+    "title": "iiCalendarIntegration Documentation",
     "role": "overview",
     "authority": "markdown_source"
   },
@@ -27,9 +27,9 @@
       "kind": "heading",
       "start_line": 1,
       "end_line": 1,
-      "raw": "# iiCalendar Documentation\n",
+      "raw": "# iiCalendarIntegration Documentation\n",
       "level": 1,
-      "title": "iiCalendar Documentation"
+      "title": "iiCalendarIntegration Documentation"
     },
     {
       "id": "b000002",
@@ -76,84 +76,158 @@
       "raw": "\n"
     },
     {
-      "id": "b000008",
-      "kind": "table",
+      "kind": "list",
       "start_line": 8,
-      "end_line": 24,
-      "raw": "| Document | Agent JSON |\n| --- | --- |\n| [`AGENT.md`](../AGENT.md) | [JSON](entrypoints/AGENT.agent.json) |\n| [`README.md`](../README.md) | [JSON](entrypoints/README.agent.json) |\n| [`docs/Accounts.md`](Accounts.md) | [JSON](Accounts.agent.json) |\n| [`docs/BuildLayout.md`](BuildLayout.md) | [JSON](BuildLayout.agent.json) |\n| [`docs/Design.md`](Design.md) | [JSON](Design.agent.json) |\n| [`docs/DynamicLinking.md`](DynamicLinking.md) | [JSON](DynamicLinking.agent.json) |\n| [`docs/ExternalCalendars.md`](ExternalCalendars.md) | [JSON](ExternalCalendars.agent.json) |\n| [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md) | [JSON](FILE_PROVIDER.agent.json) |\n| [`docs/License.md`](License.md) | [JSON](License.agent.json) |\n| [`docs/PERFORMANCE.md`](PERFORMANCE.md) | [JSON](PERFORMANCE.agent.json) |\n| [`docs/SourceLayout.md`](SourceLayout.md) | [JSON](SourceLayout.agent.json) |\n| [`docs/Validation.md`](Validation.md) | [JSON](Validation.agent.json) |\n| [`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md) | [JSON](WindowsBuildAndRun.agent.json) |\n| [`docs/WindowsValidation.md`](WindowsValidation.md) | [JSON](WindowsValidation.agent.json) |\n| [`docs/documentation-structure.md`](documentation-structure.md) | [JSON](documentation-structure.agent.json) |\n",
-      "columns": [
-        "Document",
-        "Agent JSON"
+      "end_line": 23,
+      "raw": "- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)\n- Document: [`docs/Accounts.md`](Accounts.md); Agent JSON: [JSON](Accounts.agent.json)\n- Document: [`docs/BuildLayout.md`](BuildLayout.md); Agent JSON: [JSON](BuildLayout.agent.json)\n- Document: [`docs/Design.md`](Design.md); Agent JSON: [JSON](Design.agent.json)\n- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)\n- Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)\n- Document: [`docs/ExternalCalendars.md`](ExternalCalendars.md); Agent JSON: [JSON](ExternalCalendars.agent.json)\n- Document: [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md); Agent JSON: [JSON](FILE_PROVIDER.agent.json)\n- Document: [`docs/License.md`](License.md); Agent JSON: [JSON](License.agent.json)\n- Document: [`docs/PERFORMANCE.md`](PERFORMANCE.md); Agent JSON: [JSON](PERFORMANCE.agent.json)\n- Document: [`docs/README.md`](README.md); Agent JSON: [JSON](README.agent.json)\n- Document: [`docs/SourceLayout.md`](SourceLayout.md); Agent JSON: [JSON](SourceLayout.agent.json)\n- Document: [`docs/Validation.md`](Validation.md); Agent JSON: [JSON](Validation.agent.json)\n- Document: [`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md); Agent JSON: [JSON](WindowsBuildAndRun.agent.json)\n- Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)\n- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Accounts.md`](Accounts.md); Agent JSON: [JSON](Accounts.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/BuildLayout.md`](BuildLayout.md); Agent JSON: [JSON](BuildLayout.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Design.md`](Design.md); Agent JSON: [JSON](Design.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/ExternalCalendars.md`](ExternalCalendars.md); Agent JSON: [JSON](ExternalCalendars.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md); Agent JSON: [JSON](FILE_PROVIDER.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/License.md`](License.md); Agent JSON: [JSON](License.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/PERFORMANCE.md`](PERFORMANCE.md); Agent JSON: [JSON](PERFORMANCE.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/README.md`](README.md); Agent JSON: [JSON](README.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/SourceLayout.md`](SourceLayout.md); Agent JSON: [JSON](SourceLayout.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Validation.md`](Validation.md); Agent JSON: [JSON](Validation.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md); Agent JSON: [JSON](WindowsBuildAndRun.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)",
+          "checked": null
+        }
       ],
-      "rows": [
-        [
-          "[`AGENT.md`](../AGENT.md)",
-          "[JSON](entrypoints/AGENT.agent.json)"
-        ],
-        [
-          "[`README.md`](../README.md)",
-          "[JSON](entrypoints/README.agent.json)"
-        ],
-        [
-          "[`docs/Accounts.md`](Accounts.md)",
-          "[JSON](Accounts.agent.json)"
-        ],
-        [
-          "[`docs/BuildLayout.md`](BuildLayout.md)",
-          "[JSON](BuildLayout.agent.json)"
-        ],
-        [
-          "[`docs/Design.md`](Design.md)",
-          "[JSON](Design.agent.json)"
-        ],
-        [
-          "[`docs/DynamicLinking.md`](DynamicLinking.md)",
-          "[JSON](DynamicLinking.agent.json)"
-        ],
-        [
-          "[`docs/ExternalCalendars.md`](ExternalCalendars.md)",
-          "[JSON](ExternalCalendars.agent.json)"
-        ],
-        [
-          "[`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md)",
-          "[JSON](FILE_PROVIDER.agent.json)"
-        ],
-        [
-          "[`docs/License.md`](License.md)",
-          "[JSON](License.agent.json)"
-        ],
-        [
-          "[`docs/PERFORMANCE.md`](PERFORMANCE.md)",
-          "[JSON](PERFORMANCE.agent.json)"
-        ],
-        [
-          "[`docs/SourceLayout.md`](SourceLayout.md)",
-          "[JSON](SourceLayout.agent.json)"
-        ],
-        [
-          "[`docs/Validation.md`](Validation.md)",
-          "[JSON](Validation.agent.json)"
-        ],
-        [
-          "[`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md)",
-          "[JSON](WindowsBuildAndRun.agent.json)"
-        ],
-        [
-          "[`docs/WindowsValidation.md`](WindowsValidation.md)",
-          "[JSON](WindowsValidation.agent.json)"
-        ],
-        [
-          "[`docs/documentation-structure.md`](documentation-structure.md)",
-          "[JSON](documentation-structure.agent.json)"
-        ]
-      ]
+      "id": "b000008"
     },
     {
       "id": "b000009",
       "kind": "html",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "<!-- workspace-docs:document-map:end -->\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
       "start_line": 25,
       "end_line": 25,
-      "raw": "<!-- workspace-docs:document-map:end -->\n"
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 26,
+      "end_line": 26,
+      "raw": "---\n",
+      "id": "b000011"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 27,
+      "end_line": 27,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 00:08 KST · 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화\n",
+      "id": "b000012"
+    },
+    {
+      "id": "b000013",
+      "kind": "blank",
+      "start_line": 28,
+      "end_line": 28,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000014"
+    },
+    {
+      "id": "b000015",
+      "kind": "blank",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "- 변경: Codex | 2026-12-10T00:08:33+09:00 | 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T00:08:33+09:00 | 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000016"
     }
   ],
   "outline": [
@@ -161,8 +235,8 @@
       "block_id": "b000001",
       "parent_id": null,
       "level": 1,
-      "title": "iiCalendar Documentation",
-      "anchor": "iicalendar-documentation",
+      "title": "iiCalendarIntegration Documentation",
+      "anchor": "iicalendarintegration-documentation",
       "start_line": 1
     },
     {
@@ -172,6 +246,14 @@
       "title": "Human and agent document map",
       "anchor": "human-and-agent-document-map",
       "start_line": 4
+    },
+    {
+      "block_id": "b000014",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 29
     }
   ],
   "indexes": {
@@ -183,286 +265,230 @@
         "label": "`AGENT.md`",
         "target": "../AGENT.md",
         "kind": "relative",
-        "line": 10
+        "line": 8
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "entrypoints/AGENT.agent.json",
         "kind": "relative",
-        "line": 10
-      },
-      {
-        "block_id": "b000008",
-        "label": "`README.md`",
-        "target": "../README.md",
-        "kind": "relative",
-        "line": 11
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "entrypoints/README.agent.json",
-        "kind": "relative",
-        "line": 11
+        "line": 8
       },
       {
         "block_id": "b000008",
         "label": "`docs/Accounts.md`",
         "target": "Accounts.md",
         "kind": "relative",
-        "line": 12
+        "line": 9
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Accounts.agent.json",
         "kind": "relative",
-        "line": 12
+        "line": 9
       },
       {
         "block_id": "b000008",
         "label": "`docs/BuildLayout.md`",
         "target": "BuildLayout.md",
         "kind": "relative",
-        "line": 13
+        "line": 10
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "BuildLayout.agent.json",
         "kind": "relative",
-        "line": 13
+        "line": 10
       },
       {
         "block_id": "b000008",
         "label": "`docs/Design.md`",
         "target": "Design.md",
         "kind": "relative",
-        "line": 14
+        "line": 11
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Design.agent.json",
         "kind": "relative",
-        "line": 14
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/DynamicLinking.md`",
-        "target": "DynamicLinking.md",
-        "kind": "relative",
-        "line": 15
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "DynamicLinking.agent.json",
-        "kind": "relative",
-        "line": 15
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/ExternalCalendars.md`",
-        "target": "ExternalCalendars.md",
-        "kind": "relative",
-        "line": 16
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "ExternalCalendars.agent.json",
-        "kind": "relative",
-        "line": 16
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/FILE_PROVIDER.md`",
-        "target": "FILE_PROVIDER.md",
-        "kind": "relative",
-        "line": 17
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "FILE_PROVIDER.agent.json",
-        "kind": "relative",
-        "line": 17
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/License.md`",
-        "target": "License.md",
-        "kind": "relative",
-        "line": 18
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "License.agent.json",
-        "kind": "relative",
-        "line": 18
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/PERFORMANCE.md`",
-        "target": "PERFORMANCE.md",
-        "kind": "relative",
-        "line": 19
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "PERFORMANCE.agent.json",
-        "kind": "relative",
-        "line": 19
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/SourceLayout.md`",
-        "target": "SourceLayout.md",
-        "kind": "relative",
-        "line": 20
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "SourceLayout.agent.json",
-        "kind": "relative",
-        "line": 20
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/Validation.md`",
-        "target": "Validation.md",
-        "kind": "relative",
-        "line": 21
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "Validation.agent.json",
-        "kind": "relative",
-        "line": 21
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/WindowsBuildAndRun.md`",
-        "target": "WindowsBuildAndRun.md",
-        "kind": "relative",
-        "line": 22
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "WindowsBuildAndRun.agent.json",
-        "kind": "relative",
-        "line": 22
-      },
-      {
-        "block_id": "b000008",
-        "label": "`docs/WindowsValidation.md`",
-        "target": "WindowsValidation.md",
-        "kind": "relative",
-        "line": 23
-      },
-      {
-        "block_id": "b000008",
-        "label": "JSON",
-        "target": "WindowsValidation.agent.json",
-        "kind": "relative",
-        "line": 23
+        "line": 11
       },
       {
         "block_id": "b000008",
         "label": "`docs/documentation-structure.md`",
         "target": "documentation-structure.md",
         "kind": "relative",
-        "line": 24
+        "line": 12
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "documentation-structure.agent.json",
         "kind": "relative",
-        "line": 24
-      }
-    ],
-    "tables": [
+        "line": 12
+      },
       {
         "block_id": "b000008",
-        "columns": [
-          "Document",
-          "Agent JSON"
-        ],
-        "rows": [
-          [
-            "[`AGENT.md`](../AGENT.md)",
-            "[JSON](entrypoints/AGENT.agent.json)"
-          ],
-          [
-            "[`README.md`](../README.md)",
-            "[JSON](entrypoints/README.agent.json)"
-          ],
-          [
-            "[`docs/Accounts.md`](Accounts.md)",
-            "[JSON](Accounts.agent.json)"
-          ],
-          [
-            "[`docs/BuildLayout.md`](BuildLayout.md)",
-            "[JSON](BuildLayout.agent.json)"
-          ],
-          [
-            "[`docs/Design.md`](Design.md)",
-            "[JSON](Design.agent.json)"
-          ],
-          [
-            "[`docs/DynamicLinking.md`](DynamicLinking.md)",
-            "[JSON](DynamicLinking.agent.json)"
-          ],
-          [
-            "[`docs/ExternalCalendars.md`](ExternalCalendars.md)",
-            "[JSON](ExternalCalendars.agent.json)"
-          ],
-          [
-            "[`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md)",
-            "[JSON](FILE_PROVIDER.agent.json)"
-          ],
-          [
-            "[`docs/License.md`](License.md)",
-            "[JSON](License.agent.json)"
-          ],
-          [
-            "[`docs/PERFORMANCE.md`](PERFORMANCE.md)",
-            "[JSON](PERFORMANCE.agent.json)"
-          ],
-          [
-            "[`docs/SourceLayout.md`](SourceLayout.md)",
-            "[JSON](SourceLayout.agent.json)"
-          ],
-          [
-            "[`docs/Validation.md`](Validation.md)",
-            "[JSON](Validation.agent.json)"
-          ],
-          [
-            "[`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md)",
-            "[JSON](WindowsBuildAndRun.agent.json)"
-          ],
-          [
-            "[`docs/WindowsValidation.md`](WindowsValidation.md)",
-            "[JSON](WindowsValidation.agent.json)"
-          ],
-          [
-            "[`docs/documentation-structure.md`](documentation-structure.md)",
-            "[JSON](documentation-structure.agent.json)"
-          ]
-        ]
+        "label": "`docs/DynamicLinking.md`",
+        "target": "DynamicLinking.md",
+        "kind": "relative",
+        "line": 13
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "DynamicLinking.agent.json",
+        "kind": "relative",
+        "line": 13
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/ExternalCalendars.md`",
+        "target": "ExternalCalendars.md",
+        "kind": "relative",
+        "line": 14
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "ExternalCalendars.agent.json",
+        "kind": "relative",
+        "line": 14
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/FILE_PROVIDER.md`",
+        "target": "FILE_PROVIDER.md",
+        "kind": "relative",
+        "line": 15
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "FILE_PROVIDER.agent.json",
+        "kind": "relative",
+        "line": 15
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/License.md`",
+        "target": "License.md",
+        "kind": "relative",
+        "line": 16
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "License.agent.json",
+        "kind": "relative",
+        "line": 16
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/PERFORMANCE.md`",
+        "target": "PERFORMANCE.md",
+        "kind": "relative",
+        "line": 17
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "PERFORMANCE.agent.json",
+        "kind": "relative",
+        "line": 17
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/README.md`",
+        "target": "README.md",
+        "kind": "relative",
+        "line": 18
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "README.agent.json",
+        "kind": "relative",
+        "line": 18
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/SourceLayout.md`",
+        "target": "SourceLayout.md",
+        "kind": "relative",
+        "line": 19
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "SourceLayout.agent.json",
+        "kind": "relative",
+        "line": 19
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/Validation.md`",
+        "target": "Validation.md",
+        "kind": "relative",
+        "line": 20
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "Validation.agent.json",
+        "kind": "relative",
+        "line": 20
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/WindowsBuildAndRun.md`",
+        "target": "WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 21
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "WindowsBuildAndRun.agent.json",
+        "kind": "relative",
+        "line": 21
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/WindowsValidation.md`",
+        "target": "WindowsValidation.md",
+        "kind": "relative",
+        "line": 22
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "WindowsValidation.agent.json",
+        "kind": "relative",
+        "line": 22
+      },
+      {
+        "block_id": "b000008",
+        "label": "`README.md`",
+        "target": "../README.md",
+        "kind": "relative",
+        "line": 23
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "entrypoints/README.agent.json",
+        "kind": "relative",
+        "line": 23
       }
-    ]
+    ],
+    "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

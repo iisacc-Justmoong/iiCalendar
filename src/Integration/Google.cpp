@@ -1,8 +1,12 @@
 #include "Http.h"
+#include "CurrentUserResponse.h"
+#include "ConferenceLink.h"
+#include "Invitation.h"
+#include "DisplayAlarms.h"
 #include <nlohmann/json.hpp>
 #include <set>
 
-namespace iiCalendar {
+namespace iiCalendarIntegration {
 namespace {
 using Json = nlohmann::json;
 constexpr std::size_t maximumBody = 16 * 1024 * 1024;
@@ -54,7 +58,19 @@ Instant eventTime(const Json &value, const std::string &fallbackZone) {
     }
     return Instant::parse(text);
 }
-Event readEvent(const Json &item, const RemoteCalendar &calendar, const std::string &defaultZone) {
+std::vector<Alarm> popupAlarms(const Json &values, bool *incomplete = nullptr) {
+    if (!values.is_array() || values.size() > 100) throw std::invalid_argument("invalid reminders");
+    std::vector<Alarm> alarms;
+    for (const auto &value : values) {
+        if (value.value("method", std::string()) != "popup") { if (incomplete) *incomplete = true; continue; }
+        const auto minutes = value.at("minutes").get<std::int64_t>();
+        if (minutes < 0 || minutes > 40320) throw std::invalid_argument("invalid reminder minutes");
+        alarms.push_back({Duration(minutes * 60), "display", {}});
+    }
+    return alarms;
+}
+Event readEvent(const Json &item, const RemoteCalendar &calendar, const std::string &defaultZone,
+                const std::vector<Alarm> &defaults = {}, bool defaultsKnown = false, bool defaultsIncomplete = false) {
     Event result;
     result.id = item.at("id").get<std::string>();
     if (result.id.empty()) throw std::invalid_argument("event id is empty");
@@ -62,6 +78,24 @@ Event readEvent(const Json &item, const RemoteCalendar &calendar, const std::str
     result.title = item.value("summary", "");
     result.description = item.value("description", "");
     result.url = item.value("htmlLink", "");
+    // Google distinguishes the event web page from explicitly designated
+    // video entry points. Conflicting candidates remain unclassified.
+    std::set<std::string> conferences;
+    const auto addConference=[&](const Json& value) {
+        if(value.is_string()) { auto link=value.get<std::string>();if(detail::conferenceWebLink(link))conferences.insert(std::move(link)); }
+    };
+    if(item.contains("hangoutLink"))addConference(item.at("hangoutLink"));
+    if(item.contains("conferenceData") && item.at("conferenceData").is_object()) {
+        const auto& data=item.at("conferenceData");
+        if(data.contains("entryPoints") && data.at("entryPoints").is_array()) {
+            const auto& entries=data.at("entryPoints");
+            if(entries.size()>64)conferences.insert("");
+            else for(const auto& entry:entries)
+                if(entry.is_object() && entry.contains("entryPointType") && entry.at("entryPointType").is_string() &&
+                   entry.at("entryPointType")=="video" && entry.contains("uri"))addConference(entry.at("uri"));
+        }
+    }
+    if(conferences.size()==1 && !conferences.begin()->empty())result.links["conference"]=*conferences.begin();
     result.location.name = item.value("location", "");
     result.color = calendar.color;
     result.busy = item.value("transparency", "opaque") != "transparent";
@@ -84,14 +118,28 @@ Event readEvent(const Json &item, const RemoteCalendar &calendar, const std::str
     for (const char *key : {"etag", "iCalUID", "recurringEventId", "colorId", "eventType"})
         if (item.contains(key)) result.properties[std::string("external.") + key] = item.at(key).get<std::string>();
     if (item.contains("originalStartTime")) result.properties["external.originalStartTime"] = item.at("originalStartTime").dump();
+    if (item.contains("reminders") && item.at("reminders").is_object()) {
+        const auto &reminders = item.at("reminders");
+        if (reminders.value("useDefault", false)) {
+            if (defaultsKnown) result.alarms = defaults;
+            else result.properties["external.remindersUnresolved"] = "true";
+            if (defaultsIncomplete) result.properties["external.remindersUnresolved"] = "true";
+        } else if (reminders.contains("overrides")) {
+            bool incomplete = false; result.alarms = popupAlarms(reminders.at("overrides"), &incomplete);
+            if (incomplete) result.properties["external.remindersUnresolved"] = "true";
+        } else if (!reminders.contains("useDefault")) result.properties["external.remindersUnresolved"] = "true";
+    } else result.properties["external.remindersUnresolved"] = "true";
     if (item.contains("attendees")) {
         const auto &attendees = item.at("attendees");
         if (!attendees.is_array()) throw std::invalid_argument("attendees must be an array");
+        std::size_t selfCount = 0;
+        std::optional<std::string> ownResponse;
         for (const auto &person : attendees) {
             Participant participant;
             participant.id = person.value("id", person.value("email", ""));
             participant.name = person.value("displayName", "");
             const auto email = person.value("email", "");
+            if (participant.id.empty()) participant.id = email;
             if (!email.empty()) participant.address = "mailto:" + email;
             if (person.value("organizer", false)) participant.role = ParticipantRole::Organizer;
             else if (person.value("resource", false)) participant.role = ParticipantRole::Resource;
@@ -100,8 +148,19 @@ Event readEvent(const Json &item, const RemoteCalendar &calendar, const std::str
             if (response == "accepted") participant.response = Participation::Accepted;
             else if (response == "declined") participant.response = Participation::Declined;
             else if (response == "tentative") participant.response = Participation::Tentative;
-            result.participants.push_back(std::move(participant));
+            // Partial attendee payloads may omit both identifier and address.
+            // Their response can still be explicit; do not fabricate an ID or
+            // reject the entire event merely to populate the guest list.
+            if (!participant.id.empty()) result.participants.push_back(std::move(participant));
+            // Google "self" refers to this calendar's copy, which can be a
+            // shared calendar. Only the account's primary calendar verifies it.
+            if (calendar.primary && person.contains("self") && person.at("self").is_boolean() && person.at("self").get<bool>()) {
+                ++selfCount;
+                if (person.contains("responseStatus") && person.at("responseStatus").is_string())
+                    ownResponse = detail::currentUserResponse(person.at("responseStatus").get<std::string>());
+            }
         }
+        if (selfCount == 1 && ownResponse) result.properties[currentUserResponseProperty] = *ownResponse;
     }
     if (item.contains("attachments")) {
         const auto &attachments = item.at("attachments");
@@ -119,7 +178,7 @@ GoogleCalendarProvider::GoogleCalendarProvider(CalendarAccessToken token, Calend
     if (!token_ || options.maximumPages == 0 || options.maximumCalendars == 0 || options.maximumEvents == 0)
         throw std::invalid_argument("Google Calendar requires a token supplier and positive limits");
 }
-CalendarHttpResponse GoogleCalendarProvider::request(const std::string &url) {
+CalendarHttpResponse GoogleCalendarProvider::request(const std::string &url, const std::string &method, const std::string &body, const std::string &etag) {
     std::string token;
     try { token = token_(); }
     catch (const ExternalCalendarError &e) { throw ExternalCalendarError(e.code(), "Google Calendar credential is unavailable"); }
@@ -128,7 +187,13 @@ CalendarHttpResponse GoogleCalendarProvider::request(const std::string &url) {
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~+/=") != std::string::npos)
         throw ExternalCalendarError(ExternalCalendarErrorCode::AuthenticationRequired, "Google Calendar token is invalid or expired");
     CalendarHttpResponse response;
-    try { response = get_({url, {{"Authorization", "Bearer " + token}, {"Accept", "application/json"}}}); }
+    auto headers = std::map<std::string, std::string>{{"Authorization", "Bearer " + token}, {"Accept", "application/json"}};
+    if (method == "POST" || method == "PATCH") headers.emplace("Content-Type", "application/json");
+    if (!etag.empty()) {
+        if (etag.size() > 4096 || etag.find_first_of("\r\n") != std::string::npos) throw std::invalid_argument("invalid calendar version");
+        headers.emplace("If-Match", etag);
+    }
+    try { response = get_({url, std::move(headers), method, body}); }
     catch (const ExternalCalendarError &) { throw; }
     catch (...) { throw ExternalCalendarError(ExternalCalendarErrorCode::Transport, "Google Calendar request failed"); }
     if (response.body.size() > maximumBody)
@@ -153,11 +218,234 @@ CalendarHttpResponse GoogleCalendarProvider::request(const std::string &url) {
             throw ExternalCalendarError(ExternalCalendarErrorCode::RateLimited, "Google Calendar request quota exceeded");
         throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "Google Calendar read access is denied");
     }
+    if (response.status == 412) throw ExternalCalendarError(ExternalCalendarErrorCode::Conflict, "Google Calendar event changed");
     if (response.status == 404)
         throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "Google Calendar was not found");
-    if (response.status != 200)
+    if (response.status != 200 && !(method == "POST" && response.status == 201) && !(method == "DELETE" && response.status == 204))
         throw ExternalCalendarError(ExternalCalendarErrorCode::Transport, "Google Calendar HTTP request was rejected");
     return response;
+}
+Event GoogleCalendarProvider::createEvent(const RemoteCalendar &calendar, const Event &draft) {
+    if (calendar.id.empty()) throw std::invalid_argument("calendar id is required");
+    if (calendar.readOnly) throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "Google Calendar is read-only");
+    if (draft.kind != EventKind::Event || draft.recurrence != RecurrenceRule{} ||
+        !draft.attachments.empty() || !draft.url.empty() || !draft.tags.empty() ||
+        !draft.links.empty() || !draft.properties.empty() || !draft.location.address.empty() || !draft.location.uri.empty() ||
+        draft.location.latitude || draft.location.longitude || draft.status != EventStatus::Confirmed || draft.priority ||
+        draft.percentComplete || draft.due || draft.completed || draft.created != Instant{} || draft.updated != Instant{} ||
+        !draft.color.empty() || draft.calendarSystem != "gregorian")
+        throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Calendar event contains unsupported fields");
+    detail::validateInvitation(draft.participants);
+    const auto alarms = detail::displayAlarmMinutes(draft.alarms, 5, 40320);
+    draft.validate(CalendarRegistry());
+    Json body{{"summary", draft.title}, {"description", draft.description}, {"location", draft.location.name},
+              {"transparency", draft.busy ? "opaque" : "transparent"},
+              {"visibility", draft.visibility == Visibility::Public ? "public" : draft.visibility == Visibility::Confidential ? "confidential" : "private"},
+              {"reminders", {{"useDefault", false}}}};
+    if (!alarms.empty()) {
+        body["reminders"]["overrides"] = Json::array();
+        for (const auto minutes : alarms) body["reminders"]["overrides"].push_back({{"method", "popup"}, {"minutes", minutes}});
+    }
+    if (!draft.participants.empty()) {
+        body["attendees"] = Json::array();
+        for (const auto &person : draft.participants) {
+            Json attendee{{"email", person.address}};
+            if (!person.name.empty()) attendee["displayName"] = person.name;
+            if (person.role == ParticipantRole::Optional) attendee["optional"] = true;
+            if (person.role == ParticipantRole::Resource) attendee["resource"] = true;
+            body["attendees"].push_back(std::move(attendee));
+        }
+    }
+    if (const auto *timed = std::get_if<TimedSchedule>(&draft.schedule)) {
+        body["start"] = {{"dateTime", timed->range.start.toString()}, {"timeZone", timed->zone}};
+        body["end"] = {{"dateTime", timed->range.end.toString()}, {"timeZone", timed->zone}};
+    } else if (const auto *allDay = std::get_if<AllDaySchedule>(&draft.schedule)) {
+        body["start"] = {{"date", allDay->start.toString()}};
+        body["end"] = {{"date", allDay->end.toString()}};
+    } else throw std::invalid_argument("event schedule is required");
+    const auto response = request(endpoint + "/calendars/" + encode(calendar.id) + "/events" +
+                                  (draft.participants.empty() ? "" : "?sendUpdates=all"), "POST", body.dump());
+    return responseObjects([&] {
+        const auto item = decode(response.body); auto result = readEvent(item, calendar, calendar.zone);
+        if (!item.contains("reminders")) { result.alarms = draft.alarms; result.properties.erase("external.remindersUnresolved"); }
+        return result;
+    });
+}
+Event GoogleCalendarProvider::updateOccurrence(const RemoteCalendar &calendar, const Event &original, const EventOccurrenceUpdate &change) {
+    if (calendar.id.empty() || original.id.empty()) throw std::invalid_argument("calendar and occurrence are required");
+    if (calendar.readOnly) throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "Google Calendar is read-only");
+    auto candidate = original; candidate.title = change.title; candidate.schedule = change.schedule;
+    if (candidate.schedule.index() != original.schedule.index()) throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "changing all-day type is not supported");
+    candidate.validate(CalendarRegistry());
+    Json body = Json::object();
+    if (change.title != original.title) body["summary"] = change.title;
+    if (change.schedule != original.schedule) {
+        if (const auto *timed = std::get_if<TimedSchedule>(&change.schedule)) {
+            body["start"] = {{"dateTime", timed->range.start.toString()}, {"timeZone", timed->zone}};
+            body["end"] = {{"dateTime", timed->range.end.toString()}, {"timeZone", timed->zone}};
+        } else if (const auto *allDay = std::get_if<AllDaySchedule>(&change.schedule)) {
+            body["start"] = {{"date", allDay->start.toString()}}; body["end"] = {{"date", allDay->end.toString()}};
+        } else throw std::invalid_argument("event schedule is required");
+    }
+    if (body.empty()) return original;
+    const auto version = original.properties.find("external.etag");
+    if (version == original.properties.end() || version->second.empty())
+        throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Calendar did not provide an event version");
+    const auto response = request(endpoint + "/calendars/" + encode(calendar.id) + "/events/" + encode(original.id),
+                                  "PATCH", body.dump(), version->second);
+    auto saved = responseObjects([&] {
+        const auto item = decode(response.body); auto value = readEvent(item, calendar, calendar.zone);
+        if (!item.contains("reminders")) { value.alarms = original.alarms; value.properties.erase("external.remindersUnresolved");
+            if (original.properties.contains("external.remindersUnresolved")) value.properties["external.remindersUnresolved"] = "true"; }
+        return value;
+    });
+    if (saved.id != original.id) throw ExternalCalendarError(ExternalCalendarErrorCode::InvalidResponse, "Google Calendar returned a different occurrence");
+    return saved;
+}
+void GoogleCalendarProvider::deleteOccurrence(const RemoteCalendar &calendar, const Event &original) {
+    if (calendar.id.empty() || original.id.empty()) throw std::invalid_argument("calendar and occurrence are required");
+    if (calendar.readOnly) throw ExternalCalendarError(ExternalCalendarErrorCode::PermissionDenied, "Google Calendar is read-only");
+    const auto version = original.properties.find("external.etag");
+    if (version == original.properties.end() || version->second.empty())
+        throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Calendar did not provide an event version");
+    (void)request(endpoint + "/calendars/" + encode(calendar.id) + "/events/" + encode(original.id) + "?sendUpdates=all",
+                  "DELETE", {}, version->second);
+}
+std::vector<RemoteTaskList> GoogleCalendarProvider::taskLists() {
+    // Google's reserved list identifier resolves the authenticated user's default without a list request.
+    return {{"@default", "Google Tasks", true}};
+}
+std::vector<RemoteTaskList> GoogleCalendarProvider::allTaskLists() {
+    return responseObjects([&] {
+        std::vector<RemoteTaskList> result;
+        std::set<std::string> pages, ids;
+        std::string token;
+        for (std::size_t page = 0; page < options_.maximumPages; ++page) {
+            auto url = std::string("https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=1000");
+            if (!token.empty()) url += "&pageToken=" + encode(token);
+            const auto data = decode(request(url).body);
+            for (const auto &item : items(data)) {
+                if (result.size() >= options_.maximumCalendars)
+                    throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Google task list limit exceeded");
+                const auto id = item.at("id").get<std::string>();
+                if (id.empty() || !ids.insert(id).second) throw std::invalid_argument("task list identity");
+                result.push_back({id, item.value("title", std::string()), false});
+            }
+            token = data.value("nextPageToken", std::string());
+            if (token.empty()) return result;
+            nextPage(token, pages);
+        }
+        throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Google task list page limit exceeded");
+    });
+}
+std::vector<RemoteTask> GoogleCalendarProvider::tasks(const RemoteTaskList &list) {
+    if (list.id.empty()) throw std::invalid_argument("task list id is required");
+    return responseObjects([&] {
+        std::vector<RemoteTask> result;
+        std::set<std::string> pages, ids;
+        std::string token; std::size_t count = 0;
+        for (std::size_t page = 0; page < options_.maximumPages; ++page) {
+            auto url = std::string("https://tasks.googleapis.com/tasks/v1/lists/") + encode(list.id)
+                + "/tasks?maxResults=100&showCompleted=true&showHidden=true&showDeleted=false&showAssigned=true";
+            if (!token.empty()) url += "&pageToken=" + encode(token);
+            const auto data = decode(request(url).body);
+            for (const auto &item : items(data)) {
+                if (++count > options_.maximumEvents)
+                    throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Google task count limit exceeded");
+                if (item.value("deleted", false)) continue;
+                RemoteTask task; task.id = item.at("id").get<std::string>();
+                if (task.id.empty() || !ids.insert(task.id).second) throw std::invalid_argument("task identity");
+                task.title = item.value("title", std::string()); task.description = item.value("notes", std::string());
+                task.version = item.value("etag", std::string());
+                task.sharedAssignment = item.contains("assignmentInfo") && !item.at("assignmentInfo").is_null();
+                const auto status = item.value("status", std::string("needsAction"));
+                if (status != "needsAction" && status != "completed") throw std::invalid_argument("task status");
+                task.completed = status == "completed";
+                if (item.contains("due") && !item.at("due").is_null()) {
+                    const auto value = item.at("due").get<std::string>();
+                    (void)Instant::parse(value);
+                    task.dueDate = Date::parse(value.substr(0, 10));
+                }
+                result.push_back(std::move(task));
+            }
+            token = data.value("nextPageToken", std::string());
+            if (token.empty()) return result;
+            nextPage(token, pages);
+        }
+        throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Google task page limit exceeded");
+    });
+}
+RemoteTask GoogleCalendarProvider::updateTask(const RemoteTaskList &list, const RemoteTask &original, const RemoteTaskUpdate &change) {
+    if (list.id.empty() || original.id.empty()) throw std::invalid_argument("task list and task are required");
+    if (original.version.empty()) throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Tasks did not provide a version");
+    if (original.recurring) throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Recurring task changes need a confirmed scope");
+    if (change.start || change.repeat)
+        throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Tasks cannot edit a start date or recurrence through this API");
+    Json body = Json::object();
+    if (change.title) body["title"] = *change.title;
+    if (change.description) body["notes"] = *change.description;
+    if (change.completed) body["status"] = *change.completed ? "completed" : "needsAction";
+    if (change.due) {
+        const auto &value = *change.due;
+        if (value.instant || !value.zone.empty())
+            throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Tasks supports date-only scheduling");
+        body["due"] = value.date ? Json(value.date->toString() + "T00:00:00.000Z") : Json(nullptr);
+    }
+    if (body.empty()) return original;
+    const auto response = request("https://tasks.googleapis.com/tasks/v1/lists/" + encode(list.id) + "/tasks/" + encode(original.id),
+                                  "PATCH", body.dump(), original.version);
+    return responseObjects([&] {
+        const auto item = decode(response.body); RemoteTask task = original;
+        if (item.at("id").get<std::string>() != original.id) throw std::invalid_argument("task identity");
+        task.version = item.value("etag", std::string()); task.title = item.value("title", std::string());
+        task.description = item.value("notes", std::string());
+        const auto status = item.value("status", std::string("needsAction"));
+        if (status != "needsAction" && status != "completed") throw std::invalid_argument("task status");
+        task.completed = status == "completed";
+        task.dueDate.reset();
+        if (item.contains("due") && !item.at("due").is_null()) {
+            const auto value = item.at("due").get<std::string>();
+            (void)Instant::parse(value); task.dueDate = Date::parse(value.substr(0, 10));
+        }
+        if ((change.title && task.title != *change.title) || (change.description && task.description != *change.description) ||
+            (change.completed && task.completed != *change.completed) || (change.due && task.dueDate != change.due->date))
+            throw std::invalid_argument("task update was not confirmed");
+        return task;
+    });
+}
+void GoogleCalendarProvider::deleteTask(const RemoteTaskList &list, const RemoteTask &original) {
+    if (list.id.empty() || original.id.empty()) throw std::invalid_argument("task list and task are required");
+    if (original.version.empty()) throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Tasks did not provide a version");
+    if (original.recurring) throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Recurring task deletion needs a confirmed scope");
+    (void)request("https://tasks.googleapis.com/tasks/v1/lists/" + encode(list.id) + "/tasks/" + encode(original.id), "DELETE", {}, original.version);
+}
+Event GoogleCalendarProvider::createTask(const RemoteTaskList &list, const Event &draft, bool) {
+    if (list.id != "@default") throw ExternalCalendarError(ExternalCalendarErrorCode::NotFound, "Google default task list is required");
+    if (draft.kind != EventKind::Task || draft.recurrence != RecurrenceRule{} || !draft.participants.empty() ||
+        !draft.attachments.empty() || !draft.alarms.empty() || !draft.url.empty() || !draft.tags.empty() ||
+        !draft.links.empty() || !draft.properties.empty() || !draft.location.name.empty() ||
+        !draft.location.address.empty() || !draft.location.uri.empty() || draft.location.latitude || draft.location.longitude ||
+        draft.status != EventStatus::Confirmed || draft.priority || draft.percentComplete || draft.due || draft.completed ||
+        draft.created != Instant{} || draft.updated != Instant{} || !draft.color.empty() || draft.calendarSystem != "gregorian")
+        throw ExternalCalendarError(ExternalCalendarErrorCode::Unsupported, "Google Tasks supports only title, notes and a scheduled date here");
+    draft.validate(CalendarRegistry());
+    Date due;
+    if (const auto *timed = std::get_if<TimedSchedule>(&draft.schedule)) due = TimeZone(timed->zone).at(timed->range.end).local.date;
+    else if (const auto *allDay = std::get_if<AllDaySchedule>(&draft.schedule)) due = allDay->end.addDays(-1);
+    else throw std::invalid_argument("task schedule is required");
+    const Json body{{"title", draft.title}, {"notes", draft.description}, {"due", due.toString() + "T00:00:00Z"}};
+    const auto response = request("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks", "POST", body.dump());
+    return responseObjects([&] {
+        const auto item = decode(response.body);
+        Event saved; saved.id = item.at("id").get<std::string>(); saved.title = item.at("title").get<std::string>();
+        saved.description = item.value("notes", std::string{}); saved.kind = EventKind::Task;
+        const auto value = item.at("due").get<std::string>();
+        if (saved.id.empty() || value.size() < 10) throw std::invalid_argument("task response");
+        const auto date = Date::parse(value.substr(0, 10));
+        saved.schedule = AllDaySchedule{date, date.addDays(1), draft.zone()};
+        saved.validate(CalendarRegistry());
+        return saved;
+    });
 }
 std::vector<RemoteCalendar> GoogleCalendarProvider::calendars() {
     return responseObjects([&] {
@@ -199,6 +487,8 @@ std::vector<Event> GoogleCalendarProvider::events(const RemoteCalendar &calendar
         std::string token;
         std::size_t count = 0;
         const CalendarRegistry registry;
+        std::optional<std::vector<Alarm>> inheritedDefaults;
+        bool inheritedDefaultsIncomplete = false;
         // Google ignores fractional query seconds. Round outwards, then filter
         // the returned Event ranges against the caller's precise window.
         const auto queryStart = Instant(window.start.seconds());
@@ -210,11 +500,16 @@ std::vector<Event> GoogleCalendarProvider::events(const RemoteCalendar &calendar
             if (!token.empty()) url += "&pageToken=" + encode(token);
             const auto page = decode(request(url).body);
             const auto zone = page.value("timeZone", calendar.zone);
+            if (page.contains("defaultReminders")) {
+                inheritedDefaultsIncomplete = false;
+                inheritedDefaults = popupAlarms(page.at("defaultReminders"), &inheritedDefaultsIncomplete);
+            }
             for (const auto &item : items(page)) {
                 if (++count > options_.maximumEvents)
                     throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Google Calendar event limit exceeded");
                 if (item.value("status", "confirmed") == "cancelled") continue;
-                auto event = readEvent(item, calendar, zone);
+                auto event = readEvent(item, calendar, zone, inheritedDefaults.value_or(std::vector<Alarm>{}),
+                                       inheritedDefaults.has_value(), inheritedDefaultsIncomplete);
                 if (!ids.insert(event.id).second) throw std::invalid_argument("duplicate event id");
                 event.validate(registry);
                 if (event.range()->overlaps(window)) result.push_back(std::move(event));
@@ -226,4 +521,4 @@ std::vector<Event> GoogleCalendarProvider::events(const RemoteCalendar &calendar
         throw ExternalCalendarError(ExternalCalendarErrorCode::LimitExceeded, "Google Calendar page limit exceeded");
     });
 }
-} // namespace iiCalendar
+} // namespace iiCalendarIntegration

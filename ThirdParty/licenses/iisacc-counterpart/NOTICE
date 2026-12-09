@@ -1,6 +1,6 @@
 Copyright (c) 2026 iisacc
 
-This SHA-256 counterpart is part of iiCalendar and is licensed under the
+This SHA-256 counterpart is part of iiCalendarIntegration and is licensed under the
 Apache License, Version 2.0. See the accompanying LICENSE file.
 
 Scope: This license covers only the authored C++ code, tests, build files and

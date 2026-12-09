@@ -1,12 +1,12 @@
 #pragma once
-#include <iiCalendar/Event.h>
+#include <iiCalendarIntegration/Event.h>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
 
 struct sqlite3;
 
-namespace iiCalendar {
+namespace iiCalendarIntegration {
 class StorageError : public std::runtime_error {
     using std::runtime_error::runtime_error;
 };
@@ -20,6 +20,11 @@ struct EventQuery {
     std::optional<EventStatus> status;
     std::size_t limit = 100;
     std::size_t offset = 0;
+};
+// One optimistic write in a single Store transaction. Revision zero means create only.
+struct EventWrite {
+    Event event;
+    std::optional<std::uint64_t> expectedRevision;
 };
 struct ScheduledEvent {
     Event event;
@@ -41,6 +46,9 @@ class Store {
     Store &operator=(const Store &) = delete;
     // expectedRevision=0 means create-only. No value means unconditional upsert.
     Event put(Event event, std::optional<std::uint64_t> expectedRevision = std::nullopt);
+    // Commit all event/index changes together, or roll back the entire batch.
+    // A repeated ID is rejected; the caller supplies the lifetime and order.
+    std::vector<Event> putBatch(std::vector<EventWrite> writes);
     std::optional<Event> get(const std::string &id) const;
     bool erase(const std::string &id, std::optional<std::uint64_t> expectedRevision = std::nullopt);
     std::vector<Event> query(const EventQuery &query = {}) const;
@@ -58,4 +66,4 @@ class Store {
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
-} // namespace iiCalendar
+} // namespace iiCalendarIntegration

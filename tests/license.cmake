@@ -41,13 +41,13 @@ license_require("${SOURCE_ROOT}/docs/License.md" "Apache License 2.0")
 license_require("${SOURCE_ROOT}/AGENT.md" "Apache License 2.0")
 license_require("${SOURCE_ROOT}/src/Security/Sha256.cpp" "Apache-2.0")
 license_reject("${SOURCE_ROOT}/src/Security/Sha256.cpp" "MIT")
-license_require("${PACKAGE_CONFIG}" "set(iiCalendar_SPDX_LICENSE \"Apache-2.0\")")
+license_require("${PACKAGE_CONFIG}" "set(iiCalendarIntegration_SPDX_LICENSE \"Apache-2.0\")")
 license_require("${SOURCE_ROOT}/ThirdParty/nlohmann/LICENSE.MIT" "MIT License")
 license_require("${SOURCE_ROOT}/ThirdParty/nlohmann/LICENSE.MIT" "Copyright (c) 2013-2025 Niels Lohmann")
 
 # Install from a private copy of cmake_install.cmake. cmake --install --prefix
 # still writes install_manifest.txt into the shared build tree, which races
-# with iiCalendar.installed_consumer. Redirect those manifest paths the same
+# with iiCalendarIntegration.installed_consumer. Redirect those manifest paths the same
 # way tests/installed_consumer.py does.
 if(IS_SYMLINK "${BUILD_ROOT}" OR IS_SYMLINK "${BUILD_ROOT}/cmake_install.cmake")
     message(FATAL_ERROR "The license install must not cross a symlink")
@@ -119,10 +119,15 @@ if(had_shared_manifest)
 elseif(EXISTS "${shared_manifest}")
     message(FATAL_ERROR "The shared build installation manifest was created")
 endif()
-if(NOT EXISTS "${stage}/install_manifest.txt")
-    message(FATAL_ERROR "The isolated install did not write its own manifest")
+if(NOT EXISTS "${stage}/install_local_manifest.txt")
+    message(FATAL_ERROR "The isolated local-only install did not write its own manifest")
 endif()
-set(data "${prefix}/${INSTALL_DATADIR}/iiCalendar")
+file(READ "${stage}/install_local_manifest.txt" isolated_manifest)
+string(FIND "${isolated_manifest}" "${prefix}/${INSTALL_DATADIR}/iiCalendarIntegration/LICENSE" installed_manifest_license)
+if(installed_manifest_license LESS 0)
+    message(FATAL_ERROR "The isolated manifest does not record the installed license")
+endif()
+set(data "${prefix}/${INSTALL_DATADIR}/iiCalendarIntegration")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
     "${SOURCE_ROOT}/LICENSE" "${data}/LICENSE" RESULT_VARIABLE installed_license)
 if(NOT installed_license EQUAL 0)
@@ -138,5 +143,5 @@ endif()
 license_require("${data}/licenses/iisacc-counterpart/NOTICE" "Copyright (c) 2026 iisacc")
 license_require("${data}/licenses/nlohmann-json/LICENSE.MIT" "MIT License")
 license_require("${data}/licenses/nlohmann-json/LICENSE.MIT" "Copyright (c) 2013-2025 Niels Lohmann")
-license_require("${prefix}/${INSTALL_LIBDIR}/cmake/iiCalendar/iiCalendarConfig.cmake"
-    "set(iiCalendar_SPDX_LICENSE \"Apache-2.0\")")
+license_require("${prefix}/${INSTALL_LIBDIR}/cmake/iiCalendarIntegration/iiCalendarIntegrationConfig.cmake"
+    "set(iiCalendarIntegration_SPDX_LICENSE \"Apache-2.0\")")

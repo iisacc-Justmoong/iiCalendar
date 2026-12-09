@@ -1,4 +1,4 @@
-# iiCalendar 에이전트 지침
+# iiCalendarIntegration 에이전트 지침
 
 The iisacc account bridge is verified by the separately configured consumer
 `examples/iisacc-bridge`; do not add iiAccountManager discovery to the calendar
@@ -13,9 +13,7 @@ account data, and do not run account or application checks without a request.
 
 ## 라이선스
 
-이 저장소의 iiCalendar 모듈은 Apache License 2.0이다. 자사 코드, 문서, 도구, 테스트가 포함된다. 저작권 표시는 `Copyright (c) 2026 iisacc`이고 고지는 루트 `NOTICE`에 있다. 사람용 한국어 설명은 [docs/License.md](docs/License.md)이다.
-
-`Product` 아래의 iisacc 제품은 GNU Affero General Public License 3 또는 그 이후 버전(AGPL-3.0-or-later)이다.
+이 저장소의 iiCalendarIntegration 모듈은 Apache License 2.0이다. 자사 코드, 문서, 도구, 테스트가 포함된다. 저작권 표시는 `Copyright (c) 2026 iisacc`이고 고지는 루트 `NOTICE`에 있다. 사람용 한국어 설명은 [docs/License.md](docs/License.md)이다.
 
 제3자와 벤더 코드는 원래 라이선스를 유지한다. 문서 재편 중에도 그 라이선스와 외부 원본은 보존한다.
 
@@ -33,6 +31,13 @@ account data, and do not run account or application checks without a request.
 Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 같다.
 
 ```sh
-python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiCalendar
+python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiCalendarIntegration
 ```
 <!-- workspace-docs:agent:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 00:08 KST · 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T00:08:33+09:00 | 모듈 이름과 라이선스 충돌 및 공통 기반 의존성 동기화.
