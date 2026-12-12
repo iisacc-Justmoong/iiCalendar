@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/BuildLayout.md",
-    "sha256": "dae8eae18e7d335c6bd397b1f83168f0311f9aed386842f60536792cce28a21a",
-    "bytes": 2168,
-    "line_count": 9,
+    "sha256": "fe9fa486bf5b9988599f4203e04bd63a6ff3a98c2112a18fa82cd46206f1bff4",
+    "bytes": 2379,
+    "line_count": 11,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -85,6 +85,20 @@
       "kind": "paragraph",
       "start_line": 9,
       "end_line": 9,
+      "raw": "새 체크아웃에서 리소스 디렉터리가 없으면 테스트 도구가 이를 생성한다. `@WORK@/경로` 인자와 기본 prefix 비교는 Windows와 Unix의 경로 구분자를 각각 처리한다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 11,
+      "end_line": 11,
       "raw": "`install.sh`는 기본적으로 실제 Apple 계정 상태와 설치 소비자 실행을 제외한 계약 테스트를 수행하고 사용자 SDK 경로에 설치한다. 이 통합 검사는 `IICALENDARINTEGRATION_VALIDATE_INTEGRATION=1` 또는 별도의 CTest 실행으로 명시한다. 과거 다중 빌드와 로그는 과거 검증 기록이며 현재 결과가 아니다.\n"
     }
   ],

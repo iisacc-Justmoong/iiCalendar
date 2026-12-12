@@ -36,14 +36,24 @@ class WorkspaceRunnerTest(unittest.TestCase):
         def execute(args, **kwargs):
             path = Path(kwargs["cwd"])
             self.assertTrue(path.is_relative_to(ROOT / "resources/.t"))
-            self.assertEqual(args[-1], str(path / "input"))
+            self.assertEqual(args[-2], str(path / "nested" / "input"))
+            self.assertEqual(args[-1], "--root=" + str(path))
             self.assertEqual(kwargs["env"]["TMPDIR"], str(path))
             seen.append(path)
             return subprocess.CompletedProcess(args, 0)
         for _ in range(2):
-            self.assertEqual(runner.run(ROOT / "resources", ["test", "@WORK@/input"], execute=execute), 0)
+            self.assertEqual(runner.run(ROOT / "resources", ["test", "@WORK@/nested/input", "--root=@WORK@"], execute=execute), 0)
             self.assertFalse(seen[-1].exists())
         self.assertNotEqual(seen[0], seen[1])
+
+    def test_missing_resource_root_is_created(self):
+        root = ROOT / "resources" / ".t" / runner.uuid.uuid4().hex
+        try:
+            result = runner.run(root, ["test"], execute=lambda args, **kwargs: subprocess.CompletedProcess(args, 0))
+            self.assertEqual(result, 0)
+            self.assertTrue(root.is_dir())
+        finally:
+            shutil.rmtree(root)
 
     def test_failure_cleans_workspace_and_preserves_status(self):
         seen = []
